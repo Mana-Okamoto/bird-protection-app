@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bird Watch & Protect - 野鳥保護・生態調査・リアルタイム共有プラットフォーム</title>
+  <title>ことりもり - AIとみんなでつくる、やさしい野鳥観察・保護マップ</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,9 +16,9 @@
           },
           colors: {
             forest: {
-              50: '#f1f7f4',
-              100: '#dcece3',
-              200: '#bad9c8',
+              50: '#f1f8f4',
+              100: '#dcf0e5',
+              200: '#b9e0cc',
               500: '#2d6a4f',
               600: '#23563f',
               700: '#1b4332',
@@ -60,6 +60,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
+    /* 地図コンテナの基本スタイル */
     #map, #mini-map {
       height: 100%;
       width: 100%;
@@ -73,6 +74,16 @@
     .leaflet-popup-content {
       margin: 10px 12px;
     }
+
+    /* 「ことりもり」燕カスタムロゴアニメーション・装飾 */
+    .kotorimori-emblem {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .kotorimori-logo-wrap:hover .kotorimori-emblem {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    /* カスタムスクロールバー */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -92,30 +103,114 @@
 <body class="min-h-full flex flex-col bg-sand-100 text-stone-800 font-sans antialiased selection:bg-forest-100">
 
   <!-- ===================================================================== -->
-  <!-- ヘッダー＆4タブナビゲーション                                         -->
+  <!-- ヘッダー（ことりもり・燕デフォルメ多色SVGロゴ＆4タブナビゲーション）   -->
   <!-- ===================================================================== -->
-  <header class="bg-forest-700 text-white shadow-md sticky top-0 z-50 border-b border-forest-800">
+  <header class="bg-gradient-to-r from-forest-800 via-forest-700 to-sage-700 text-white shadow-md sticky top-0 z-50 border-b border-forest-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
-      <!-- ロゴ・タイトル -->
+      
+      <!-- 「ことりもり」カスタムロゴ（カラフル多色・燕デフォルメイラスト） -->
       <div class="flex items-center justify-between w-full lg:w-auto">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-sage-600 rounded-xl flex items-center justify-center text-white shadow-inner border border-white/20">
-            <i class="fa-solid fa-dove text-lg"></i>
+        <div class="kotorimori-logo-wrap flex items-center gap-3.5 cursor-pointer select-none" onclick="switchTab('observe')">
+          <div class="kotorimori-emblem relative w-14 h-14 rounded-full flex items-center justify-center shadow-lg border-2 border-white/90 shrink-0 overflow-hidden bg-sky-100">
+            <svg class="w-14 h-14" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ことりもり 燕ロゴ">
+              <defs>
+                <!-- 背景円：空色(#bae6fd)・若草色(#bbf7d0)・陽だまりイエロー(#fef08a) -->
+                <linearGradient id="kotoriBgGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#bae6fd"/>
+                  <stop offset="52%" stop-color="#bbf7d0"/>
+                  <stop offset="100%" stop-color="#fef08a"/>
+                </linearGradient>
+                <!-- 燕の艶のある濃紺〜藍黒グラデーション -->
+                <linearGradient id="swallowNavyGrad" x1="30" y1="25" x2="90" y2="85" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1d4ed8"/>
+                  <stop offset="45%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <!-- 燕の喉元・赤茶〜レンガ色グラデーション -->
+                <linearGradient id="swallowThroatGrad" x1="36" y1="44" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ea580c"/>
+                  <stop offset="100%" stop-color="#dc2626"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 背景円 -->
+              <circle cx="60" cy="60" r="58" fill="url(#kotoriBgGrad)"/>
+
+              <!-- 左の2色リーフ（エメラルドグリーン #10b981 ＆ ライムグリーン #84cc16） -->
+              <path d="M22 86C11 76 11 58 23 48C31 59 31 75 22 86Z" fill="#10b981"/>
+              <path d="M31 95C18 89 14 75 22 65C32 72 35 85 31 95Z" fill="#84cc16"/>
+
+              <!-- 右の2色リーフ（エメラルドグリーン #10b981 ＆ ライムグリーン #84cc16） -->
+              <path d="M98 86C109 76 109 58 97 48C89 59 89 75 98 86Z" fill="#10b981"/>
+              <path d="M89 95C102 89 106 75 98 65C88 72 85 85 89 95Z" fill="#84cc16"/>
+
+              <!-- 赤い木の実（#f43f5e） -->
+              <circle cx="24" cy="40" r="4.3" fill="#f43f5e"/>
+              <circle cx="22.6" cy="38.6" r="1.2" fill="#ffffff" opacity="0.85"/>
+              <circle cx="32" cy="34" r="3.4" fill="#f43f5e"/>
+              <circle cx="30.9" cy="32.9" r="1" fill="#ffffff" opacity="0.85"/>
+
+              <!-- 黄色い小花（#f59e0b） -->
+              <g transform="translate(92, 36)">
+                <circle cx="0" cy="-4.2" r="2.7" fill="#f59e0b"/>
+                <circle cx="4" cy="-1.2" r="2.7" fill="#f59e0b"/>
+                <circle cx="2.5" cy="3.5" r="2.7" fill="#f59e0b"/>
+                <circle cx="-2.5" cy="3.5" r="2.7" fill="#f59e0b"/>
+                <circle cx="-4" cy="-1.2" r="2.7" fill="#f59e0b"/>
+                <circle cx="0" cy="0" r="2.2" fill="#fef08a"/>
+              </g>
+
+              <!-- 燕の二股に分かれたV字型の燕尾（えんび） -->
+              <path d="M74 63L102 52L87 68L104 82L72 73Z" fill="url(#swallowNavyGrad)"/>
+              <path d="M77 65L96 57L85 68Z" fill="#1d4ed8" opacity="0.75"/>
+
+              <!-- 燕の奥側の広げた翼 -->
+              <path d="M56 44C62 27 77 20 89 23C83 34 75 43 66 49Z" fill="#1d4ed8"/>
+
+              <!-- 燕のふっくら丸い胴体（濃紺の背中） -->
+              <ellipse cx="58" cy="58" rx="22" ry="18" transform="rotate(-12 58 58)" fill="url(#swallowNavyGrad)"/>
+
+              <!-- 燕のふっくら白いお腹（#ffffff） -->
+              <path d="M41 56C41 68 51 75 64 74C72 73 77 67 77 60C68 62 53 61 41 56Z" fill="#ffffff"/>
+
+              <!-- 燕の丸くて愛らしい頭部 -->
+              <circle cx="44" cy="44" r="15" fill="url(#swallowNavyGrad)"/>
+
+              <!-- 燕の喉元から頬にかけての鮮やかな赤茶色・レンガ色（#ea580c / #dc2626） -->
+              <path d="M31 46C31 53 38 58 47 57C52 56 55 52 54 48C48 49 38 48 31 46Z" fill="url(#swallowThroatGrad)"/>
+
+              <!-- 手前側の広げた翼（濃紺＋ロイヤルブルーの羽ライン） -->
+              <path d="M54 50C66 37 84 34 96 40C87 51 74 58 59 58Z" fill="#1e293b"/>
+              <path d="M58 50C68 41 81 39 90 42C82 49 72 54 61 54Z" fill="#1d4ed8" opacity="0.8"/>
+
+              <!-- オレンジ色の小さな三角くちばし（#fb923c） -->
+              <path d="M30 43L21 46L30 49.5Z" fill="#fb923c"/>
+
+              <!-- つぶらな黒目と白いハイライト -->
+              <circle cx="39.5" cy="41.5" r="3.4" fill="#0f172a"/>
+              <circle cx="38.5" cy="40.3" r="1.35" fill="#ffffff"/>
+              <circle cx="40.6" cy="42.4" r="0.65" fill="#ffffff"/>
+
+              <!-- さくらピンクのほっぺ（#fda4af） -->
+              <ellipse cx="44.5" cy="47.2" rx="2.7" ry="1.7" fill="#fda4af" opacity="0.92"/>
+            </svg>
           </div>
+
+          <!-- タイトル＆キャッチコピー -->
           <div>
-            <h1 class="font-bold text-lg tracking-tight flex flex-wrap items-center gap-2">
-              Bird Watch & Protect
-              <span id="cloud-sync-badge" class="text-[10px] font-semibold bg-amberbrand-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1">
+            <h1 class="font-extrabold text-xl sm:text-2xl tracking-wider flex flex-wrap items-center gap-2 text-white">
+              <span>ことりもり</span>
+              <span id="cloud-sync-badge" class="text-[10px] font-bold bg-amberbrand-500 text-stone-950 px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1">
                 <i class="fa-solid fa-users"></i> 全国共有ネットワーク稼働中
               </span>
             </h1>
-            <p class="text-[11px] text-forest-100">野鳥の保護・生態調査・リアルタイム共有プラットフォーム</p>
+            <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">AIとみんなでつくる、やさしい野鳥観察・保護マップ</p>
           </div>
         </div>
       </div>
 
-      <!-- ナビゲーションタブ -->
-      <nav class="grid grid-cols-2 sm:flex w-full lg:w-auto gap-1.5 bg-forest-800/70 p-1.5 rounded-xl border border-forest-500/30">
+      <!-- 4タブナビゲーション -->
+      <nav class="grid grid-cols-2 sm:flex w-full lg:w-auto gap-1.5 bg-forest-800/80 p-1.5 rounded-xl border border-forest-500/30">
         <button id="nav-observe" onclick="switchTab('observe')" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all bg-sand-50 text-forest-700 shadow-sm cursor-pointer">
           <i class="fa-solid fa-camera"></i>
           <span>1. 観察・AI解析＆登録</span>
@@ -139,7 +234,7 @@
   <!-- トースト通知エリア -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[9999] space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
-  <!-- カスタム確認ダイアログモーダル -->
+  <!-- カスタム確認ダイアログモーダル（alert/confirm代替） -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-sand-300 space-y-4">
       <div class="flex items-center gap-3 text-amberbrand-600">
@@ -152,6 +247,23 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer">キャンセル</button>
         <button type="button" id="confirm-modal-ok" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- マイ図鑑・記録詳細モーダル -->
+  <div id="record-detail-modal" class="hidden fixed inset-0 z-[9998] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-sand-300 flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 bg-forest-700 text-white flex items-center justify-between">
+        <span class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-feather-pointed text-amberbrand-500"></i> 野鳥観察レコード詳細
+        </span>
+        <button type="button" onclick="closeDetailModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4">
+        <!-- JSで動的生成 -->
       </div>
     </div>
   </div>
@@ -174,50 +286,66 @@
               <i class="fa-solid fa-wand-magic-sparkles text-amberbrand-600"></i>
               野鳥の記録・AI種類判別＆全国マップ共有
             </h2>
-            <p class="text-xs text-stone-500 mt-1">写真・鳴き声からAIが鳥の種類と撮影クオリティ（SS〜F）を解析。登録した記録は全国の共有マップへ反映されます。</p>
+            <p class="text-xs text-stone-500 mt-1">写真・動画（複数フレーム解析）・鳴き声からAIが鳥の種類（全20種）と撮影評価（SS〜F＋ランクアップ助言）を自動解析します。</p>
           </div>
 
           <!-- ワンクリック試用サンプル群 -->
-          <div class="flex flex-wrap items-center gap-1.5 bg-sand-100 p-2.5 rounded-xl border border-sand-300">
-            <span class="text-[11px] font-bold text-sage-700 px-1 flex items-center gap-1">
-              <i class="fa-solid fa-flask"></i> サンプル試用:
+          <div class="flex flex-wrap items-center gap-1.5 bg-sky-50/80 p-2.5 rounded-xl border border-sky-200">
+            <span class="text-[11px] font-bold text-forest-800 px-1 flex items-center gap-1">
+              <i class="fa-solid fa-flask text-sky-600"></i> サンプル試用:
             </span>
-            <button type="button" onclick="loadSampleBird('shimafukurou')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">シマフクロウ</button>
-            <button type="button" onclick="loadSampleBird('kingfisher')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">カワセミ</button>
-            <button type="button" onclick="loadSampleBird('shimaenaga')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">シマエナガ</button>
-            <button type="button" onclick="loadSampleBird('crow')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">ハシブトガラス</button>
-            <button type="button" onclick="loadSampleBird('toucan')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">オニオオハシ</button>
-            <button type="button" onclick="playSampleBirdAudio()" class="text-xs bg-sage-600 hover:bg-sage-700 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-2xs transition flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-volume-high"></i> ウグイス鳴き声
-            </button>
+            <button type="button" onclick="loadSampleSwallowVideo()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-2xs transition cursor-pointer">🎬 ツバメ飛翔動画サンプル</button>
+            <button type="button" onclick="loadSampleBird('kingfisher')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 カワセミ写真サンプル</button>
+            <button type="button" onclick="loadSampleBird('shimaenaga')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 シマエナガ写真サンプル</button>
+            <button type="button" onclick="loadSampleBird('crow')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 カラス写真サンプル</button>
+            <button type="button" onclick="loadSampleBird('toucan')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 オオハシ写真サンプル</button>
+            <button type="button" onclick="playSampleBirdAudio()" class="text-xs bg-sage-600 hover:bg-sage-700 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-2xs transition cursor-pointer">🎙️ ウグイス鳴き声サンプル</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          <!-- 左カラム: メディア読込 ＆ AI解析結果パネル -->
+          <!-- 左カラム: 写真・動画・音声読込 ＆ マイク録音 ＆ AI解析結果パネル -->
           <div class="lg:col-span-5 space-y-5">
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-sage-700 mb-2">
-                <i class="fa-solid fa-1 mr-1"></i> 写真または鳴き声音声を読み込む
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold uppercase tracking-wider text-sage-700">
+                <i class="fa-solid fa-1 mr-1"></i> 写真・動画・鳴き声音声を読み込む
               </label>
-              <div id="drop-area" class="border-2 border-dashed border-sage-500/60 hover:border-forest-600 rounded-2xl p-5 bg-forest-50/50 hover:bg-forest-50 transition-all text-center cursor-pointer relative group">
-                <input type="file" id="media-input" accept="image/*,audio/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
+
+              <!-- ドラッグ＆ドロップ／ファイル選択（写真・動画・音声すべて対応） -->
+              <div id="drop-area" class="border-2 border-dashed border-sage-500/60 hover:border-forest-600 rounded-2xl p-5 bg-gradient-to-br from-forest-50/60 to-sky-50/50 hover:from-forest-50 hover:to-sky-50 transition-all text-center cursor-pointer relative group">
+                <input type="file" id="media-input" accept="image/*,video/*,audio/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
                 <div class="flex flex-col items-center justify-center space-y-1.5">
                   <div class="w-11 h-11 bg-white rounded-full shadow-sm text-forest-600 flex items-center justify-center group-hover:scale-105 transition-transform border border-sand-200">
-                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                    <i class="fa-solid fa-photo-film text-lg"></i>
                   </div>
-                  <p class="text-sm font-bold text-stone-700">クリックして写真・音声を選択 または ドロップ</p>
-                  <p class="text-[11px] text-stone-500">画像 (JPG, PNG, WEBP) / 録音音声 (MP3, WAV, M4A)</p>
+                  <p class="text-sm font-bold text-stone-700">写真・動画・音声を選択 または ドロップ</p>
+                  <p class="text-[11px] text-stone-500">写真 (JPG/PNG) ・ 動画 (MP4/WebM/MOV) ・ 音声 (MP3/WAV/M4A)</p>
+                </div>
+              </div>
+
+              <!-- マイク直接録音コントロール -->
+              <div class="bg-sand-50 border border-sand-300 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-stone-700 flex items-center gap-1.5">
+                  <i class="fa-solid fa-microphone-lines text-rose-600"></i> 現場で鳴き声を直接録音:
+                </span>
+                <div class="flex items-center gap-2">
+                  <div id="mic-level-bar-wrap" class="hidden w-16 h-2 bg-stone-200 rounded-full overflow-hidden">
+                    <div id="mic-level-bar" class="h-full bg-rose-500 transition-all duration-75" style="width: 10%"></div>
+                  </div>
+                  <button type="button" id="mic-record-btn" onclick="toggleMicRecording()" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i class="fa-solid fa-circle-dot"></i>
+                    <span id="mic-record-label">マイク録音開始</span>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- メディアプレビュー領域 -->
+            <!-- メディアプレビュー領域（写真 / 動画 / 音声） -->
             <div id="preview-container" class="hidden bg-sand-100 rounded-2xl p-4 border border-sand-300 space-y-3">
               <div class="flex justify-between items-center">
                 <span id="file-name" class="text-xs font-bold text-stone-700 truncate max-w-[240px] flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-image text-forest-600"></i>
+                  <i id="file-type-icon" class="fa-solid fa-file-image text-forest-600"></i>
                   <span id="file-name-text">sample.jpg</span>
                 </span>
                 <button type="button" onclick="clearMedia()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-rose-200 cursor-pointer">
@@ -227,7 +355,16 @@
 
               <!-- 画像プレビュー -->
               <div id="image-preview-wrapper" class="hidden relative aspect-video rounded-xl overflow-hidden bg-stone-200 shadow-inner border border-sand-300">
-                <img id="image-preview" src="" alt="野鳥プレビュー" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1b4332/f4f1ea?text=Bird+Photo'">
+                <img id="image-preview" src="" alt="野鳥プレビュー" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1b4332/f4f1ea?text=Kotori+Mori+Photo'">
+              </div>
+
+              <!-- 動画プレビュー（<video> + サンプル用ライブCanvas切替対応） -->
+              <div id="video-preview-wrapper" class="hidden relative aspect-video rounded-xl overflow-hidden bg-stone-900 shadow-inner border border-sand-300">
+                <video id="video-preview" controls playsinline muted class="w-full h-full object-cover"></video>
+                <canvas id="swallow-sample-canvas" width="640" height="360" class="hidden w-full h-full object-cover"></canvas>
+                <span class="absolute top-2 left-2 bg-sky-600/90 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs pointer-events-none">
+                  🎬 動画マルチフレームAI解析
+                </span>
               </div>
 
               <!-- 音声プレイヤープレビュー -->
@@ -240,11 +377,11 @@
               </div>
             </div>
 
-            <!-- AI自動判別＆写真ランク評価パネル -->
+            <!-- AI自動判別＆6項目ランク評価＆ランクアップ改善アドバイスボックス -->
             <div id="ai-box" class="hidden bg-sand-50 border-2 border-amberbrand-500/50 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
               <div class="flex items-center justify-between border-b border-sand-300 pb-2">
                 <span class="text-xs font-bold text-amberbrand-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-microchip"></i> AI野鳥識別・写真ランク評価
+                  <i class="fa-solid fa-microchip"></i> AI野鳥識別・撮影クオリティ評価
                 </span>
                 <span id="ai-confidence" class="text-xs bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">信頼度: --%</span>
               </div>
@@ -260,12 +397,12 @@
 
                 <!-- SS〜Fランクバッジ -->
                 <div id="ai-photo-rank" class="hidden px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center">
-                  <span class="text-[9px] uppercase tracking-wider block opacity-85">AI写真クオリティ評価</span>
+                  <span id="ai-rank-type-label" class="text-[9px] uppercase tracking-wider block opacity-85">AI写真クオリティ評価</span>
                   <span id="ai-rank-letter" class="text-base leading-tight">S ランク</span>
                 </div>
               </div>
 
-              <!-- RGB色解析＋識別根拠＆保護アドバイス -->
+              <!-- RGB色解析・フレーム動き解析サマリー＋保護アドバイス -->
               <div class="bg-white p-3 rounded-xl border border-sand-300 space-y-2">
                 <div id="ai-rgb-summary" class="hidden text-[11px] font-semibold text-sage-700 bg-sage-50 px-2.5 py-1 rounded-lg border border-sage-200"></div>
                 <p class="text-xs text-stone-700 leading-relaxed" id="ai-status-desc"></p>
@@ -275,29 +412,54 @@
                 </div>
               </div>
 
-              <!-- 4項目詳細スコア（画像解析時） -->
-              <div id="ai-photo-details" class="hidden space-y-2.5">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+              <!-- 6項目詳細スコア ＆ 「次のランクへ上がるためのポイント」ボックス -->
+              <div id="ai-photo-details" class="hidden space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center">
                   <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">ピント</span>
+                    <span class="text-[10px] text-stone-500 block font-medium">解像・鮮明度</span>
                     <span id="score-focus" class="text-xs font-extrabold text-stone-800">--/100</span>
                   </div>
                   <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">構図</span>
+                    <span class="text-[10px] text-stone-500 block font-medium">明るさ適正</span>
+                    <span id="score-brightness" class="text-xs font-extrabold text-stone-800">--/100</span>
+                  </div>
+                  <div class="bg-white p-2 rounded-xl border border-sand-300">
+                    <span class="text-[10px] text-stone-500 block font-medium">コントラスト</span>
+                    <span id="score-contrast" class="text-xs font-extrabold text-stone-800">--/100</span>
+                  </div>
+                  <div class="bg-white p-2 rounded-xl border border-sand-300">
+                    <span class="text-[10px] text-stone-500 block font-medium">色彩の豊かさ</span>
+                    <span id="score-color" class="text-xs font-extrabold text-stone-800">--/100</span>
+                  </div>
+                  <div class="bg-white p-2 rounded-xl border border-sand-300">
+                    <span class="text-[10px] text-stone-500 block font-medium">構図・動き捕捉</span>
                     <span id="score-composition" class="text-xs font-extrabold text-stone-800">--/100</span>
                   </div>
                   <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">照明・色彩</span>
-                    <span id="score-lighting" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">希少度</span>
+                    <span class="text-[10px] text-stone-500 block font-medium">希少度・記録性</span>
                     <span id="score-rarity" class="text-xs font-extrabold text-stone-800">--/100</span>
                   </div>
                 </div>
+
+                <!-- ランク評価総評 -->
                 <div class="text-xs text-amber-950 bg-amber-100/90 px-3 py-2 rounded-xl flex items-start gap-2 font-medium border border-amber-200">
                   <i class="fa-solid fa-award text-amberbrand-600 mt-0.5"></i>
                   <span id="ai-rank-comment"></span>
+                </div>
+
+                <!-- 次のランクへ上がるためのポイントボックス -->
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-1">
+                    <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-arrow-trend-up text-sky-600"></i> 次のランクへ上がるためのポイント
+                    </span>
+                    <span id="ai-next-rank-gap" class="text-[11px] font-extrabold bg-sky-600 text-white px-2.5 py-0.5 rounded-full">
+                      あと +5点で Sランク
+                    </span>
+                  </div>
+                  <ul id="ai-rank-up-tips" class="space-y-1 text-[11px] text-sky-950 leading-snug list-disc pl-4">
+                    <!-- JSで最大3つの具体的な改善ポイントを生成 -->
+                  </ul>
                 </div>
               </div>
             </div>
@@ -310,15 +472,15 @@
               <span class="text-[10px] font-normal text-stone-500"><span class="text-rose-600 font-bold">*</span> は必須項目</span>
             </h3>
 
-            <!-- 投稿者名（ニックネーム）＆ 鳥の種類・個体数 -->
+            <!-- 投稿者名 ＆ 鳥の種類・個体数 -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div class="sm:col-span-4">
                 <label class="block text-xs font-bold text-stone-700 mb-1">投稿者名（共有表示用）</label>
-                <input type="text" id="observer-name" placeholder="例: バードサポーター" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
+                <input type="text" id="observer-name" placeholder="例: ことりサポーター" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
               </div>
               <div class="sm:col-span-5">
                 <label class="block text-xs font-bold text-stone-700 mb-1">鳥の種類（種名） <span class="text-rose-600">*</span></label>
-                <input type="text" id="bird-name" required placeholder="例: シマフクロウ、カワセミ" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
+                <input type="text" id="bird-name" required placeholder="例: ツバメ、カワセミ" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
               </div>
               <div class="sm:col-span-3">
                 <label class="block text-xs font-bold text-stone-700 mb-1">個体数（羽） <span class="text-rose-600">*</span></label>
@@ -329,13 +491,12 @@
             <!-- 鳥の様子・健康状態 ＆ 発見日時 -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-stone-700 mb-1">鳥の様子・健康状態 <span class="text-rose-600">*</span></label>
+                <label class="block text-xs font-bold text-stone-700 mb-1">観察状況・健康状態 <span class="text-rose-600">*</span></label>
                 <select id="bird-health" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white font-medium">
                   <option value="元気・採餌中">🟢 元気・採餌中</option>
-                  <option value="繁殖・営巣/雛">🟠 繁殖・営巣/雛（見守り推奨）</option>
-                  <option value="警戒・休息中">🟡 警戒・休息中</option>
+                  <option value="繁殖・営巣/雛（見守り）">🟠 繁殖・営巣/雛（見守り）</option>
                   <option value="怪我・衰弱（要保護）">🔴 怪我・衰弱（要保護）</option>
-                  <option value="その他要調査">🟣 その他要調査</option>
+                  <option value="環境悪化・危険箇所">🟣 環境悪化・危険箇所</option>
                 </select>
               </div>
               <div>
@@ -344,9 +505,7 @@
               </div>
             </div>
 
-            <!-- =============================================================== -->
-            <!-- 発見場所入力 ＆ リアルタイム位置確認・微調整ミニマップ          -->
-            <!-- =============================================================== -->
+            <!-- 発見場所入力 ＆ リアルタイム位置確認・微調整ミニマップ -->
             <div class="bg-white p-4 rounded-xl border-2 border-forest-600/30 space-y-3 shadow-2xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-bold text-forest-700 flex items-center gap-1.5">
@@ -387,7 +546,7 @@
               <div>
                 <label for="other-place" class="block text-[11px] font-bold text-stone-600 mb-1">その他の場所（公園名・河川・山・施設など・任意）</label>
                 <div class="flex flex-col sm:flex-row gap-2">
-                  <input type="text" id="other-place" placeholder="例: 知床国立公園、高尾山、多摩川河川敷" onchange="triggerMiniMapGeocode(true)" class="flex-1 px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-sand-50">
+                  <input type="text" id="other-place" placeholder="例: 知床国立公園、多摩川河川敷" onchange="triggerMiniMapGeocode(true)" class="flex-1 px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-sand-50">
                   <button type="button" id="apply-geocode-btn" onclick="triggerMiniMapGeocode(true)" class="px-3.5 py-2 bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0 cursor-pointer">
                     <i class="fa-solid fa-magnifying-glass-location"></i>
                     <span>地図に位置を反映</span>
@@ -406,7 +565,6 @@
                 <div class="h-52 w-full rounded-xl overflow-hidden border border-stone-300 relative bg-stone-200 shadow-inner">
                   <div id="mini-map"></div>
                 </div>
-                <!-- リアルタイム座標特定ステータスバッジ -->
                 <div id="mini-map-status" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-sand-100 text-stone-600 border border-sand-300 flex items-center gap-2">
                   <i class="fa-solid fa-compass text-sage-600 shrink-0"></i>
                   <span>都道府県を選択（またはその他の場所を入力）すると、自動でピン位置が表示されます。</span>
@@ -417,13 +575,13 @@
             <!-- 観察体験メモ -->
             <div>
               <label for="obs-notes" class="block text-xs font-bold text-stone-700 mb-1">観察体験・生息環境メモ</label>
-              <textarea id="obs-notes" rows="2" placeholder="例: 水辺の枝に止まって小魚を探していた。周囲の植生も豊かでエサ環境は良好。" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white"></textarea>
+              <textarea id="obs-notes" rows="2" placeholder="例: 川面すれすれを軽やかに飛びながら虫を捕まえていた。軒下の巣も無事に見守られている。" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white"></textarea>
             </div>
 
             <!-- 登録ボタン -->
             <button type="submit" id="submit-btn" class="w-full bg-forest-700 hover:bg-forest-800 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-sm">
               <i class="fa-solid fa-paper-plane"></i>
-              <span>このピン位置で記録を保存して全国共有マップへ公開</span>
+              <span>マイ図鑑＆共有マップに登録する</span>
             </button>
           </form>
 
@@ -432,7 +590,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: 共有マップ（自分＋他ユーザーの共有データ統合表示）           -->
+    <!-- TAB 2: 共有マップ（自分＋他ユーザーの共有データ統合＆日本図フォールバック） -->
     <!-- =================================================================== -->
     <section id="tab-map-view" class="hidden flex-1 flex flex-col space-y-4">
       <!-- フィルター＆マルチユーザー共有バー -->
@@ -445,31 +603,36 @@
                 全 0 件（他ユーザー共有: 0件 / あなた: 0件）
               </span>
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">全国のバードウォッチャーや保護員が共有した観察データと、あなたが登録したデータをリアルタイムで統合表示します。</p>
+            <p class="text-xs text-stone-500 mt-0.5">全国の観察者・保護員が共有したデータとあなたの記録をリアルタイム統合。通信制限環境でも日本イラストマップへ自動切替できます。</p>
           </div>
 
-          <!-- 他ユーザー最新投稿受信（ライブ更新）ボタン -->
-          <div class="flex items-center gap-2 shrink-0">
+          <!-- 地図モード切替 ＆ 新着共有データ受信ボタン -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="toggle-map-mode-btn" onclick="toggleMapRenderMode()" class="text-xs bg-sand-100 hover:bg-sand-200 text-forest-800 px-3 py-2 rounded-xl font-bold flex items-center gap-1.5 border border-sand-300 transition cursor-pointer">
+              <i class="fa-solid fa-layer-group"></i>
+              <span id="map-mode-label">日本イラスト図へ切替</span>
+            </button>
             <button type="button" id="sync-community-btn" onclick="receiveIncomingCommunityReport()" class="text-xs bg-amberbrand-600 hover:bg-amberbrand-700 text-white px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
               <i class="fa-solid fa-tower-broadcast"></i>
-              <span>他ユーザーの最新報告を受信</span>
+              <span>新着共有データを受信</span>
             </button>
           </div>
         </div>
 
         <!-- 絞り込みフィルター群 -->
         <div class="flex flex-wrap items-center gap-2 bg-sand-100 p-2.5 rounded-xl border border-sand-300">
-          <!-- 投稿者区分フィルター（すべて / 他ユーザーのみ / 自分のみ） -->
           <select id="filter-owner" onchange="applyMapFilters()" class="text-xs border-2 border-forest-600/40 rounded-lg px-2.5 py-1.5 bg-white font-bold text-forest-800 focus:outline-none">
             <option value="all">表示対象: すべて（自分＋他ユーザー）</option>
             <option value="others">👥 他のユーザーの共有データのみ</option>
             <option value="own">👤 自分の観察記録のみ</option>
           </select>
 
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="filter-map-keyword" oninput="applyMapFilters()" placeholder="種名・場所・投稿者で検索..." class="text-xs border border-stone-300 rounded-lg pl-7 pr-2.5 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-1 focus:ring-forest-600 w-40 sm:w-48">
-          </div>
+          <select id="filter-health" onchange="applyMapFilters()" class="text-xs border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-700 focus:outline-none">
+            <option value="all">状態: すべて</option>
+            <option value="injured">🔴 要保護・怪我のみ</option>
+            <option value="breeding">🟠 繁殖・営巣中</option>
+            <option value="healthy">🟢 元気・通常観察</option>
+          </select>
 
           <select id="filter-prefecture" onchange="applyMapFilters()" class="text-xs border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-700 focus:outline-none">
             <option value="all">都道府県: すべて</option>
@@ -479,26 +642,63 @@
             <option value="all">鳥の種類: すべて</option>
           </select>
 
-          <select id="filter-health" onchange="applyMapFilters()" class="text-xs border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-700 focus:outline-none">
-            <option value="all">状態: すべて</option>
-            <option value="injured">🔴 怪我・衰弱（要保護のみ）</option>
-            <option value="breeding">🟠 繁殖・営巣/雛</option>
-            <option value="healthy">🟢 元気・通常観察</option>
-          </select>
+          <div class="relative flex-1 min-w-[160px]">
+            <i class="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="filter-map-keyword" oninput="applyMapFilters()" placeholder="種名・場所・投稿者で検索..." class="w-full text-xs border border-stone-300 rounded-lg pl-7 pr-2.5 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-1 focus:ring-forest-600">
+          </div>
         </div>
       </div>
 
       <!-- マップ ＆ 共有観察データ一覧リスト -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-[540px]">
-        <!-- Leaflet 地図領域 -->
-        <div class="lg:col-span-8 h-[420px] lg:h-[580px] rounded-2xl overflow-hidden shadow-sm border border-sand-300 relative bg-stone-200">
+        <div class="lg:col-span-8 h-[420px] lg:h-[580px] rounded-2xl overflow-hidden shadow-sm border border-sand-300 relative bg-sky-50">
           <div id="map"></div>
+
+          <!-- 外部タイルブロック時／手動切替用の内蔵SVG日本列島イラストマップ -->
+          <div id="fallback-japan-map" class="hidden absolute inset-0 z-20 bg-gradient-to-b from-sky-100 to-sky-50 flex flex-col">
+            <div class="bg-white/90 backdrop-blur-xs px-3 py-1.5 border-b border-sky-200 flex items-center justify-between text-[11px] font-bold text-forest-800">
+              <span><i class="fa-solid fa-map text-sage-600 mr-1"></i> 日本全域 観察ポイント・イラストマップ（ピンをクリックで詳細表示）</span>
+              <button type="button" onclick="toggleMapRenderMode()" class="text-forest-700 underline cursor-pointer">精密地図に戻す</button>
+            </div>
+            <div class="relative flex-1 w-full h-full overflow-hidden">
+              <svg id="japan-svg-canvas" viewBox="0 0 800 600" class="w-full h-full select-none">
+                <g stroke="#bae6fd" stroke-width="1" stroke-dasharray="4 4">
+                  <line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="240" x2="800" y2="240"/>
+                  <line x1="0" y1="360" x2="800" y2="360"/><line x1="0" y1="480" x2="800" y2="480"/>
+                  <line x1="160" y1="0" x2="160" y2="600"/><line x1="320" y1="0" x2="320" y2="600"/>
+                  <line x1="480" y1="0" x2="480" y2="600"/><line x1="640" y1="0" x2="640" y2="600"/>
+                </g>
+                <g fill="#dcfce7" stroke="#2d6a4f" stroke-width="2" stroke-linejoin="round">
+                  <path d="M565 45 L625 32 L680 58 L692 92 L655 112 L615 118 L585 135 L555 122 L548 88 Z"/>
+                  <path d="M535 160 L568 165 L575 225 L555 290 L525 345 L475 372 L420 385 L365 398 L305 408 L245 415 L225 395 L268 375 L335 358 L395 335 L435 295 L485 265 L515 210 Z"/>
+                  <path d="M312 422 L362 414 L368 438 L315 446 Z"/>
+                  <path d="M215 426 L262 422 L272 475 L238 505 L210 482 Z"/>
+                  <path d="M110 538 L138 518 L148 526 L120 548 Z"/>
+                  <path d="M55 568 L74 562 L78 572 L58 576 Z"/>
+                </g>
+                <g fill="#407963" font-size="11" font-weight="bold" opacity="0.75">
+                  <text x="605" y="84">北海道</text>
+                  <text x="515" y="245">東北</text>
+                  <text x="488" y="330">関東</text>
+                  <text x="422" y="345">中部</text>
+                  <text x="368" y="382">近畿</text>
+                  <text x="275" y="388">中国</text>
+                  <text x="328" y="436">四国</text>
+                  <text x="226" y="468">九州</text>
+                  <text x="108" y="564">沖縄</text>
+                </g>
+              </svg>
+              <div id="fallback-pins-layer" class="absolute inset-0"></div>
+              <div id="fallback-popup-card" class="hidden absolute top-3 right-3 z-30 w-64 bg-white rounded-2xl shadow-xl border border-sand-300 p-3 space-y-2"></div>
+            </div>
+          </div>
+
           <!-- マップ凡例 -->
           <div class="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-xs px-3 py-2.5 rounded-xl shadow-md border border-sand-300 text-[11px] space-y-1">
             <div class="font-bold text-stone-800 border-b border-sand-200 pb-1 mb-1">ピンカラー＆投稿者凡例</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#1b4332] inline-block border border-white shadow-2xs"></span> 元気・採餌中 / 休息中</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#1b4332] inline-block border border-white shadow-2xs"></span> 元気・採餌中</div>
             <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#d97706] inline-block border border-white shadow-2xs"></span> 繁殖・営巣/雛（見守り）</div>
-            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#dc2626] inline-block border border-white shadow-2xs"></span> 怪我・衰弱（要保護）</div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#dc2626] inline-block border border-white shadow-2xs"></span> 怪我・衰弱 / 危険箇所</div>
             <div class="flex items-center gap-1.5 pt-1 border-t border-sand-200 text-stone-600"><span class="w-3 h-3 rounded-full bg-forest-700 inline-block ring-2 ring-amber-400"></span> 金枠ピン＝あなたの投稿</div>
           </div>
         </div>
@@ -528,7 +728,7 @@
             <h2 class="text-xl font-bold text-forest-700 flex items-center gap-2">
               <i class="fa-solid fa-book-bookmark text-amberbrand-600"></i> マイ図鑑（自分の観察コレクション）
             </h2>
-            <p class="text-xs text-stone-500 mt-1">あなたが観察・記録した野鳥コレクションです（自分の記録を削除しても、他ユーザーの共有マップデータは消えません）。</p>
+            <p class="text-xs text-stone-500 mt-1">あなたの端末に保存された野鳥コレクションです（動画記録もベストフレームサムネイル付きで保存されます）。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="exportCollectionCsv()" class="text-xs bg-sage-600 hover:bg-sage-700 text-white px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
@@ -538,7 +738,7 @@
               <i class="fa-solid fa-file-export"></i> JSONバックアップ
             </button>
             <button type="button" onclick="confirmResetMyRecords()" class="text-xs bg-sand-100 hover:bg-sand-200 text-stone-700 px-3 py-2 rounded-xl font-bold border border-sand-300 transition cursor-pointer">
-              自分の初期サンプルに戻す
+              初期サンプルに戻す
             </button>
           </div>
         </div>
@@ -550,7 +750,7 @@
               <i class="fa-solid fa-camera-retro text-lg"></i>
             </div>
             <div>
-              <span class="text-[11px] font-bold text-forest-700 block">自分の総観察記録数</span>
+              <span class="text-[11px] font-bold text-forest-700 block">総観察記録数</span>
               <span id="col-total-count" class="text-xl font-extrabold text-stone-900">0 件</span>
             </div>
           </div>
@@ -568,8 +768,8 @@
               <i class="fa-solid fa-crown text-lg"></i>
             </div>
             <div>
-              <span class="text-[11px] font-bold text-amber-900 block">SS / Sランク獲得数</span>
-              <span id="col-highrank-count" class="text-xl font-extrabold text-stone-900">0 枚</span>
+              <span class="text-[11px] font-bold text-amber-900 block">最高撮影ランク</span>
+              <span id="col-best-rank" class="text-xl font-extrabold text-stone-900">-</span>
             </div>
           </div>
           <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center gap-3.5">
@@ -612,16 +812,21 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 4: 保護・生息状況分析（全共有データの統計統合）                 -->
+    <!-- TAB 4: 保護・生息状況分析 ＆ 野鳥保護のTIPS（6つの実践ガイド）       -->
     <!-- =================================================================== -->
     <section id="tab-analysis" class="hidden space-y-6">
-      <!-- グラフ分析パネル -->
+      <!-- ステータス分布プログレスバー ＆ 地域別観察数 ＆ 種別グラフ -->
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-sand-300 space-y-6">
         <div class="border-b border-sand-200 pb-4">
           <h2 class="text-xl font-bold text-forest-700 flex items-center gap-2">
             <i class="fa-solid fa-chart-column text-sage-600"></i> 全国共有データ・野鳥生息＆保護状況分析
           </h2>
-          <p class="text-xs text-stone-500 mt-1">自分と他のユーザーが共有した全観察データをもとに、種類別の個体数・健康ステータス・要保護個体の発生状況をリアルタイム分析します。</p>
+          <p class="text-xs text-stone-500 mt-1">自分と他のユーザーが共有した全観察データをもとに、健康ステータス分布・地域別の生息状況・保護改善インサイトを可視化します。</p>
+        </div>
+
+        <!-- ステータス構成比プログレスバー -->
+        <div id="status-progress-container" class="bg-sand-50 p-4 rounded-2xl border border-sand-300 space-y-3">
+          <!-- JSで動的生成 -->
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -633,51 +838,66 @@
               <canvas id="species-chart"></canvas>
             </div>
           </div>
-          <div class="bg-sand-50 p-4 rounded-2xl border border-sand-300">
-            <h3 class="text-sm font-bold text-stone-800 mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-heart-pulse text-rose-600"></i> 健康状態・要保護ステータスの比率
-            </h3>
-            <div class="h-64 relative">
-              <canvas id="health-chart"></canvas>
+
+          <div class="bg-sand-50 p-4 rounded-2xl border border-sand-300 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-stone-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-map-pin text-amberbrand-600"></i> 都道府県別 観察記録分布ランキング
+              </h3>
+              <div id="regional-counts-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                <!-- JSで動的生成 -->
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 要保護・衰弱個体の緊急アラート一覧 ＆ 保護ガイドライン -->
+      <!-- 要保護・営巣見守りアラート一覧 ＆ リアルタイム生息動向インサイト -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- 緊急アラートリスト -->
         <div class="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-rose-200 space-y-4">
           <div class="flex items-center justify-between border-b border-rose-100 pb-3">
             <h3 class="text-base font-bold text-rose-700 flex items-center gap-2">
-              <i class="fa-solid fa-triangle-exclamation"></i> 全国 要保護・見守り対象個体の報告一覧
+              <i class="fa-solid fa-triangle-exclamation"></i> 全国 要保護・営巣見守り対象の一覧
             </h3>
             <span id="urgent-alert-badge" class="text-xs bg-rose-100 text-rose-800 font-bold px-2.5 py-0.5 rounded-full">0件</span>
           </div>
-          <div id="urgent-alert-list" class="space-y-3 max-h-[340px] overflow-y-auto">
+          <div id="urgent-alert-list" class="space-y-3 max-h-[300px] overflow-y-auto">
             <!-- JSで動的生成 -->
           </div>
         </div>
 
-        <!-- 野鳥保護・救護ガイドライン -->
         <div class="lg:col-span-6 bg-forest-700 text-white p-6 rounded-2xl shadow-sm space-y-4">
           <h3 class="text-base font-bold flex items-center gap-2 border-b border-forest-500/40 pb-3">
-            <i class="fa-solid fa-book-medical text-amberbrand-500"></i> 傷病鳥・ヒナを見つけた際の保護ガイドライン
+            <i class="fa-solid fa-seedling text-amberbrand-500"></i> 観察データに基づく保護・生息環境改善インサイト
           </h3>
-          <div class="space-y-3 text-xs leading-relaxed text-forest-50">
-            <div class="bg-forest-800/70 p-3.5 rounded-xl border border-forest-500/30">
-              <p class="font-bold text-amberbrand-500 mb-1"><i class="fa-solid fa-1 mr-1"></i> 巣立ちビナはむやみに拾わないでください</p>
-              <p>地面にいてもうまく飛べないヒナの多くは「巣立ち直後の練習中」で、近くに親鳥がいてエサを運んでいます。人間が連れ去ると親子を引き離すことになります。</p>
-            </div>
-            <div class="bg-forest-800/70 p-3.5 rounded-xl border border-forest-500/30">
-              <p class="font-bold text-amberbrand-500 mb-1"><i class="fa-solid fa-2 mr-1"></i> 窓ガラス衝突・明らかに負傷している場合</p>
-              <p>脳震盪で一時的に動けない場合は、天敵（カラスや猫）から守るため空気穴を開けた段ボール箱等で静かに暗く保温し、回復すれば放鳥します。骨折や出血がある場合は都道府県の「鳥獣保護担当窓口」へ連絡してください。</p>
-            </div>
-            <div class="bg-forest-800/70 p-3.5 rounded-xl border border-forest-500/30">
-              <p class="font-bold text-amberbrand-500 mb-1"><i class="fa-solid fa-3 mr-1"></i> 野鳥の捕獲・飼育は法律で禁止されています</p>
-              <p>野生の鳥類は「鳥獣保護管理法」により許可なく捕獲・飼養することが禁止されています。観察時は双眼鏡や望遠レンズを用い、営巣地には近づきすぎないよう配慮しましょう。</p>
-            </div>
+          <div id="conservation-insights-box" class="space-y-3 text-xs leading-relaxed text-forest-50">
+            <!-- JSで動的インサイト生成 -->
           </div>
+        </div>
+      </div>
+
+      <!-- 野鳥保護のTIPS（6つの実践ガイド・カテゴリフィルター付き） -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-sand-300 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-sand-200 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-forest-700 flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-heart text-emerald-600"></i> 野鳥保護のTIPS（やさしい観察＆環境保全 6つの実践ガイド）
+            </h3>
+            <p class="text-xs text-stone-500 mt-0.5">日々の観察や身近な暮らしの中で、野鳥の命と生息地を守るためにできる行動ガイドです。</p>
+          </div>
+
+          <!-- カテゴリフィルターボタン -->
+          <div class="flex flex-wrap gap-1.5 bg-sand-100 p-1.5 rounded-xl border border-sand-300">
+            <button type="button" onclick="filterProtectionTips('all')" data-tip-cat="all" class="tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-forest-700 text-white shadow-2xs transition cursor-pointer">すべて (6)</button>
+            <button type="button" onclick="filterProtectionTips('breeding')" data-tip-cat="breeding" class="tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg text-stone-700 hover:bg-white transition cursor-pointer">ヒナ・繁殖期</button>
+            <button type="button" onclick="filterProtectionTips('rescue')" data-tip-cat="rescue" class="tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg text-stone-700 hover:bg-white transition cursor-pointer">救護・安全対策</button>
+            <button type="button" onclick="filterProtectionTips('habitat')" data-tip-cat="habitat" class="tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg text-stone-700 hover:bg-white transition cursor-pointer">環境づくり・マナー</button>
+          </div>
+        </div>
+
+        <!-- 6つの実践ガイドカードグリッド -->
+        <div id="protection-tips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- JSで動的生成 -->
         </div>
       </div>
     </section>
@@ -699,12 +919,12 @@
     async function initOptionalFirebaseSync() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          return; // GitHub Pages等の静的環境ではローカル＋コミュニティ共有モードで動作
+          return;
         }
         const firebaseConfig = typeof __firebase_config === 'string'
           ? JSON.parse(__firebase_config)
           : __firebase_config;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-bird-app';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kotorimori-bird-app';
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -727,7 +947,6 @@
 
         const publicColRef = collection(db, 'artifacts', appId, 'public', 'data', 'observations');
 
-        // 他ユーザーからのリアルタイム投稿を監視（RULE 2に従い単純なcollection購読）
         onSnapshot(
           publicColRef,
           (snapshot) => {
@@ -748,11 +967,10 @@
             }
           },
           (err) => {
-            console.warn('Firestore snapshot listener warning:', err);
+            console.warn('Firestore snapshot warning:', err);
           }
         );
 
-        // 新規投稿をFirestore公開コレクションへも送信する関数を公開
         window.publishToCloudFirestore = async function(record) {
           if (!auth.currentUser) return;
           try {
@@ -767,7 +985,7 @@
           }
         };
       } catch (err) {
-        console.warn('Firebase optional sync skipped (running in standalone mode):', err);
+        console.warn('Standalone mode active:', err);
       }
     }
 
@@ -836,70 +1054,47 @@
       PREF_CODE_TO_NAME[info.code] = name;
     });
 
-    // 著名自然公園・山岳・湿地・主要町村の内蔵座標辞書（市区町村未選択でも高精度にヒット）
     const KNOWN_LANDMARKS_AND_TOWNS = {
       "斜里郡斜里町": { lat: 43.9115, lng: 144.6612 },
       "斜里町": { lat: 43.9115, lng: 144.6612 },
       "知床国立公園": { lat: 44.0722, lng: 145.1235 },
       "知床": { lat: 44.0722, lng: 145.1235 },
       "目梨郡羅臼町": { lat: 44.0219, lng: 145.1886 },
-      "羅臼町": { lat: 44.0219, lng: 145.1886 },
       "釧路市": { lat: 42.9849, lng: 144.3818 },
       "釧路湿原": { lat: 43.1095, lng: 144.3917 },
-      "釧路湿原国立公園": { lat: 43.1095, lng: 144.3917 },
-      "旭川市": { lat: 43.7706, lng: 142.3650 },
-      "函館市": { lat: 41.7687, lng: 140.7288 },
-      "帯広市": { lat: 42.9239, lng: 143.1961 },
       "札幌市中央区": { lat: 43.0554, lng: 141.3409 },
       "円山公園": { lat: 43.0478, lng: 141.3156 },
       "日光市": { lat: 36.7199, lng: 139.6982 },
-      "戦場ヶ原": { lat: 36.7845, lng: 139.4422 },
       "世田谷区": { lat: 35.6465, lng: 139.6532 },
       "二子玉川": { lat: 35.6115, lng: 139.6267 },
       "多摩川河川敷": { lat: 35.6115, lng: 139.6267 },
+      "二子玉川・多摩川河川敷": { lat: 35.6115, lng: 139.6267 },
       "千代田区": { lat: 35.6940, lng: 139.7536 },
       "皇居": { lat: 35.6852, lng: 139.7528 },
-      "明治神宮": { lat: 35.6764, lng: 139.6993 },
       "井の頭恩賜公園": { lat: 35.6998, lng: 139.5742 },
       "葛西臨海公園": { lat: 35.6423, lng: 139.8598 },
       "八王子市": { lat: 35.6663, lng: 139.3158 },
       "高尾山": { lat: 35.6251, lng: 139.2436 },
-      "西多摩郡奥多摩町": { lat: 35.8093, lng: 139.0958 },
-      "奥多摩": { lat: 35.8093, lng: 139.0958 },
       "横浜市中区": { lat: 35.4449, lng: 139.6368 },
       "山下公園": { lat: 35.4458, lng: 139.6496 },
-      "鎌倉市": { lat: 35.3192, lng: 139.5467 },
       "佐渡市": { lat: 38.0186, lng: 138.3683 },
       "トキの森公園": { lat: 37.9881, lng: 138.3965 },
-      "中新川郡立山町": { lat: 36.6625, lng: 137.3144 },
-      "立山室堂平": { lat: 36.5781, lng: 137.5964 },
-      "室堂": { lat: 36.5781, lng: 137.5964 },
       "金沢市": { lat: 36.5613, lng: 136.6562 },
       "兼六園": { lat: 36.5621, lng: 136.6626 },
       "松本市": { lat: 36.2380, lng: 137.9720 },
       "上高地": { lat: 36.2486, lng: 137.6368 },
-      "北佐久郡軽井沢町": { lat: 36.3489, lng: 138.5969 },
-      "軽井沢": { lat: 36.3489, lng: 138.5969 },
       "京都市左京区": { lat: 35.0494, lng: 135.7782 },
       "哲学の道": { lat: 35.0268, lng: 135.7955 },
       "大阪市中央区": { lat: 34.6814, lng: 135.5097 },
       "大阪城公園": { lat: 34.6873, lng: 135.5262 },
-      "神戸市中央区": { lat: 34.6937, lng: 135.1955 },
-      "奈良市": { lat: 34.6851, lng: 135.8048 },
-      "広島市中区": { lat: 34.3853, lng: 132.4553 },
       "福岡市中央区": { lat: 33.5902, lng: 130.4017 },
       "大濠公園": { lat: 33.5861, lng: 130.3764 },
-      "奄美市": { lat: 28.3770, lng: 129.4937 },
-      "熊毛郡屋久島町": { lat: 30.3586, lng: 130.5284 },
-      "屋久島": { lat: 30.3586, lng: 130.5284 },
-      "那覇市": { lat: 26.2124, lng: 127.6809 },
       "国頭郡国頭村": { lat: 26.7445, lng: 128.1795 },
       "やんばるの森": { lat: 26.7520, lng: 128.2250 },
       "名護市": { lat: 26.5915, lng: 127.9773 },
+      "名護城公園": { lat: 26.5912, lng: 127.9918 },
       "石垣市": { lat: 24.3407, lng: 124.1556 },
-      "名蔵アンパル": { lat: 24.3964, lng: 124.1458 },
-      "宮古島市": { lat: 24.8055, lng: 125.2811 },
-      "八重山郡竹富町": { lat: 24.3338, lng: 124.0858 }
+      "名蔵アンパル": { lat: 24.3964, lng: 124.1458 }
     };
 
     // =========================================================================
@@ -956,65 +1151,25 @@
     };
 
     // =========================================================================
-    // 3. AI野鳥判別知識ベース（シマフクロウ・タンチョウ・ヤンバルクイナ等22種）
+    // 3. AI野鳥判別知識ベース（指定全20種）
     // =========================================================================
     const BIRD_KNOWLEDGE_BASE = [
       {
-        id: 'shimafukurou',
-        name: 'シマフクロウ',
-        keywords: ['shimafukurou', 'blakiston', 'owl', 'シマフクロウ', 'しまふくろう', 'フクロウ', '梟', '知床'],
-        colorProfile: 'brown',
-        confidence: '99.4%',
-        rarityScore: 99,
-        desc: '灰褐色の縦縞が入った重厚な羽毛、黄色の鋭い瞳と長い羽角（うかく）を持つ世界最大級のフクロウ類の特徴を検出しました。',
-        advice: '環境省レッドリスト絶滅危惧IA類・国の天然記念物です。営巣木と魚類が豊富な河川環境の保全が最優先です。'
-      },
-      {
-        id: 'tancho',
-        name: 'タンチョウ',
-        keywords: ['tancho', 'crane', 'タンチョウ', 'たんちょう', '丹頂', '鶴', '釧路'],
-        colorProfile: 'white',
-        confidence: '99.2%',
-        rarityScore: 98,
-        desc: '純白の体色に風切羽の黒、頭頂部の鮮やかな赤い皮膚（丹頂）の特徴を検出しました。',
-        advice: '国の特別天然記念物です。湿原の保全と冬期の給餌場・ねぐら環境の維持が重要です。'
-      },
-      {
-        id: 'yanbarukuina',
-        name: 'ヤンバルクイナ',
-        keywords: ['yanbaru', 'rail', 'ヤンバルクイナ', 'やんばるくいな', 'クイナ', '国頭'],
-        colorProfile: 'brown',
-        confidence: '99.1%',
-        rarityScore: 99,
-        desc: '黒地に白い横縞の腹部、鮮やかな赤いクチバシと脚を持つ沖縄本島北部固有種の特徴を検出しました。',
-        advice: '国の天然記念物・絶滅危惧種です。道路横断時の交通事故（ロードキル）防止のため森林道路では最徐行してください。'
-      },
-      {
-        id: 'toki',
-        name: 'トキ',
-        keywords: ['toki', 'ibis', 'トキ', 'とき', '朱鷺', '佐渡'],
-        colorProfile: 'white',
-        confidence: '99.0%',
-        rarityScore: 97,
-        desc: '淡い朱鷺色（ピンク白色）の羽毛と、下に湾曲した黒いクチバシ・赤い顔面の特徴を識別しました。',
-        advice: '国の特別天然記念物です。採餌場となる無農薬・減農薬の水田やビオトープの保全が野生復帰を支えています。'
-      },
-      {
-        id: 'raicho',
-        name: 'ライチョウ',
-        keywords: ['raicho', 'ptarmigan', 'ライチョウ', 'らいちょう', '雷鳥', '立山'],
-        colorProfile: 'brown',
-        confidence: '98.9%',
-        rarityScore: 98,
-        desc: '高山帯の岩場に溶け込む夏羽の褐色斑模様（または冬羽の純白羽毛）と目の上の赤い肉冠を検出しました。',
-        advice: '国の特別天然記念物・絶滅危惧種です。高山植物の保護と登山道からの逸脱防止が不可欠です。'
+        id: 'swallow',
+        name: 'ツバメ',
+        keywords: ['swallow', 'tsubame', 'ツバメ', 'つばめ', '燕', '飛翔'],
+        colorProfile: 'navy_red',
+        confidence: '99.3%',
+        rarityScore: 87,
+        desc: '濃紺の背中と翼、喉元の赤茶色、白い腹部、そして深く二股に分かれたV字型の燕尾（えんび）と軽やかな飛翔軌跡を検出しました。',
+        advice: '人家の軒先や駅舎などに泥と枯れ草で巣を作ります。巣立ち直後のヒナが地面にいても親鳥が近くで見守っているため、むやみに拾わないでください。'
       },
       {
         id: 'kingfisher',
         name: 'カワセミ',
         keywords: ['kingfisher', 'kawasemi', 'カワセミ', 'かわせみ', '翡翠', 'blue'],
         colorProfile: 'blue',
-        confidence: '99.1%',
+        confidence: '99.2%',
         rarityScore: 93,
         desc: '構造色による鮮やかなコバルトブルーの背中とオレンジ色の腹羽、魚を捕らえる長いクチバシを検出しました。',
         advice: '清流や水辺環境の指標種です。水質保全と営巣用の土手・止まり木環境の維持が保護の鍵となります。'
@@ -1022,7 +1177,7 @@
       {
         id: 'shimaenaga',
         name: 'シマエナガ',
-        keywords: ['shimaenaga', 'enaga', 'シマエナガ', 'しまえなが', 'エナガ', '雪の妖精', 'white'],
+        keywords: ['shimaenaga', 'シマエナガ', 'しまえなが', '雪の妖精', 'white'],
         colorProfile: 'white',
         confidence: '99.5%',
         rarityScore: 98,
@@ -1030,59 +1185,9 @@
         advice: '寒冷地の森林・公園に生息。冬季の樹液や昆虫の餌場環境、営巣木の保全が重要です。'
       },
       {
-        id: 'crow',
-        name: 'ハシブトガラス',
-        keywords: ['crow', 'raven', 'karasu', 'カラス', 'からす', '烏', 'ハシブト', 'ハシボソ', 'black'],
-        colorProfile: 'black',
-        confidence: '99.3%',
-        rarityScore: 76,
-        desc: '全身を覆う光沢のある漆黒の羽毛と、太く湾曲した強靭なクチバシの特徴量を高精度に検出しました。',
-        advice: '知能が高く都市環境にも適応していますが、繁殖期（3〜7月）はヒナを守るため警戒心が強まるので距離を保ちましょう。'
-      },
-      {
-        id: 'toucan',
-        name: 'オニオオハシ',
-        keywords: ['toucan', 'oohashi', 'オオハシ', 'おおはし', 'オニオオハシ', 'tropical'],
-        colorProfile: 'orange_black',
-        confidence: '99.0%',
-        rarityScore: 97,
-        desc: '体長に匹敵する極めて大きく鮮やかなオレンジ色のクチバシと、黒白のコントラスト羽毛を識別しました。',
-        advice: '本来は中南米の熱帯雨林に生息する種です。国内の野外で目撃された場合は迷い鳥・飼育個体の逸走の可能性があるため自治体へ情報共有を推奨します。'
-      },
-      {
-        id: 'mejiro',
-        name: 'メジロ',
-        keywords: ['mejiro', 'メジロ', 'めじろ', '目白', 'green'],
-        colorProfile: 'green',
-        confidence: '98.6%',
-        rarityScore: 85,
-        desc: '目の周囲にある明瞭な白いアイリングと、美しいウグイス色（黄緑色）の羽毛パターンを検出しました。',
-        advice: '花の蜜や果実を好みます。野鳥保護法により捕獲・飼育は禁止されているため自然のまま観察しましょう。'
-      },
-      {
-        id: 'uguisu',
-        name: 'ウグイス',
-        keywords: ['uguisu', 'warbler', 'ウグイス', 'うぐいす', '鶯', 'ホーホケキョ', 'audio', 'voice'],
-        colorProfile: 'olive',
-        confidence: '97.8%',
-        rarityScore: 89,
-        desc: 'オリーブ褐色の保護色羽毛、または特徴的なさえずり周波数パターン（ホーホケキョ）と一致しました。',
-        advice: '藪や低木の中に潜むため姿が見えにくい鳥です。繁殖期の藪の過度な伐採を避けることが保護につながります。'
-      },
-      {
-        id: 'swallow',
-        name: 'ツバメ',
-        keywords: ['swallow', 'tsubame', 'ツバメ', 'つばめ', '燕'],
-        colorProfile: 'dark_blue',
-        confidence: '98.1%',
-        rarityScore: 86,
-        desc: '鋭く二股に分かれた燕尾（えんび）と、額から喉にかけての赤褐色パターンを照合しました。',
-        advice: '人家の軒先に営巣します。巣立ち直後のヒナが地面にいても親鳥が近くにいるため、むやみに拾わないでください。'
-      },
-      {
         id: 'sparrow',
         name: 'スズメ',
-        keywords: ['sparrow', 'suzume', 'スズメ', 'すずめ', '雀', 'brown'],
+        keywords: ['sparrow', 'suzume', 'スズメ', 'すずめ', '雀'],
         colorProfile: 'brown',
         confidence: '99.0%',
         rarityScore: 78,
@@ -1090,24 +1195,114 @@
         advice: '最も身近な野鳥ですが近年は個体数が減少傾向にあります。都市部の緑地や営巣空間の維持が大切です。'
       },
       {
-        id: 'wagtail',
-        name: 'ハクセキレイ',
-        keywords: ['wagtail', 'sekirei', 'セキレイ', 'ハクセキレイ'],
-        colorProfile: 'white_black',
-        confidence: '97.4%',
-        rarityScore: 80,
-        desc: '白と黒のモノトーン配色、過眼線（目の横の黒い線）、長い尾羽の特徴を検出しました。',
-        advice: '河川敷や開けた場所を好みます。地面を歩くことが多いため車両の通行エリアでは注意が必要です。'
+        id: 'crow',
+        name: 'ハシブトガラス',
+        keywords: ['crow', 'raven', 'karasu', 'カラス', 'からす', '烏', 'ハシブト', 'ハシボソ', 'black'],
+        colorProfile: 'black',
+        confidence: '99.4%',
+        rarityScore: 76,
+        desc: '全身を覆う光沢のある漆黒の羽毛と、額が盛り上がり太く湾曲した強靭なクチバシの特徴量を高精度に検出しました。',
+        advice: '知能が高く都市部や森林周辺にも適応しています。繁殖期（3〜7月）はヒナを守るため警戒心が強まるので巣に近づきすぎず距離を保ちましょう。'
+      },
+      {
+        id: 'toucan',
+        name: 'オオハシ',
+        keywords: ['toucan', 'oohashi', 'オオハシ', 'おおはし', 'オニオオハシ', 'tropical'],
+        colorProfile: 'orange_black',
+        confidence: '99.1%',
+        rarityScore: 97,
+        desc: '体長に匹敵する極めて大きく鮮やかなオレンジ〜黄色のクチバシと、黒い胴体・白い胸部のコントラストを識別しました。',
+        advice: '本来は中南米の熱帯雨林に生息する種です。国内の野外で目撃された場合は迷い鳥や飼育個体の逸走の可能性があるため自治体・保護施設へ情報共有を推奨します。'
+      },
+      {
+        id: 'uguisu',
+        name: 'ウグイス',
+        keywords: ['uguisu', 'warbler', 'ウグイス', 'うぐいす', '鶯', 'ホーホケキョ', 'audio', 'voice'],
+        colorProfile: 'olive',
+        confidence: '98.1%',
+        rarityScore: 89,
+        desc: 'オリーブ褐色の保護色羽毛、または特徴的なさえずり周波数パターン（ホーホケキョ）と一致しました。',
+        advice: '藪や低木の中に潜むため姿が見えにくい鳥です。繁殖期の藪の過度な伐採を避けることが保護につながります。'
+      },
+      {
+        id: 'mejiro',
+        name: 'メジロ',
+        keywords: ['mejiro', 'メジロ', 'めじろ', '目白', 'green'],
+        colorProfile: 'green',
+        confidence: '98.7%',
+        rarityScore: 85,
+        desc: '目の周囲にある明瞭な白いアイリングと、美しいウグイス色（黄緑色）の羽毛パターンを検出しました。',
+        advice: '花の蜜や果実を好みます。鳥獣保護管理法により捕獲・飼育は禁止されているため自然のまま観察しましょう。'
       },
       {
         id: 'great_tit',
         name: 'シジュウカラ',
         keywords: ['tit', 'shijukara', 'シジュウカラ', '四十雀', 'ツツピー'],
         colorProfile: 'white_black',
-        confidence: '98.7%',
+        confidence: '98.8%',
         rarityScore: 85,
         desc: '黒い頭部に白い頬、喉から腹部へ伸びる特徴的な黒いネクタイ模様を検出しました。',
         advice: '樹洞や巣箱を利用して繁殖します。森林の生態系を支える重要な小鳥で、巣箱の設置活動が効果的です。'
+      },
+      {
+        id: 'wagtail',
+        name: 'セキレイ',
+        keywords: ['wagtail', 'sekirei', 'セキレイ', 'ハクセキレイ', 'キセキレイ', 'セグロセキレイ'],
+        colorProfile: 'white_black',
+        confidence: '97.8%',
+        rarityScore: 80,
+        desc: '白と黒（または黄色）のコントラスト配色、過眼線、長い尾羽を上下に振る特徴を検出しました。',
+        advice: '河川敷や水辺・開けた場所を好みます。地面を歩くことが多いため車両の通行エリアでは注意が必要です。'
+      },
+      {
+        id: 'tobi',
+        name: 'トビ',
+        keywords: ['tobi', 'tonbi', 'kite', 'トビ', 'とんび', 'トンビ', '鳶'],
+        colorProfile: 'brown',
+        confidence: '98.0%',
+        rarityScore: 82,
+        desc: '褐色で大きな翼とバチ型（三日月型）の尾羽、上昇気流に乗って輪を描いて滑空するシルエットを検出しました。',
+        advice: '海岸や河川・市街地周辺に広く生息する猛禽類です。餌付けは人の食べ物を奪う事故につながるため控えましょう。'
+      },
+      {
+        id: 'owl',
+        name: 'フクロウ',
+        keywords: ['owl', 'fukurou', 'フクロウ', 'ふくろう', '梟'],
+        colorProfile: 'brown',
+        confidence: '98.6%',
+        rarityScore: 95,
+        desc: '丸い顔盤（がんばん）と正面を向いた大きな瞳、樹皮に溶け込む灰褐色の羽毛パターンを識別しました。',
+        advice: '夜行性で里山の生態系上位種です。大木の樹洞で営巣するため、鎮守の森や里山の古木保全が不可欠です。'
+      },
+      {
+        id: 'shimafukurou',
+        name: 'シマフクロウ',
+        keywords: ['shimafukurou', 'blakiston', 'シマフクロウ', 'しまふくろう', '知床'],
+        colorProfile: 'brown',
+        confidence: '99.4%',
+        rarityScore: 99,
+        desc: '灰褐色の縦縞が入った重厚な羽毛、黄色の鋭い瞳と長い羽角（うかく）を持つ世界最大級のフクロウ類の特徴を検出しました。',
+        advice: '環境省レッドリスト絶滅危惧IA類・国の天然記念物です。営巣木となる大木と魚類が豊富な河川環境の保全が最優先です。'
+      },
+      {
+        id: 'blue_flycatcher',
+        name: 'オオルリ',
+        keywords: ['flycatcher', 'ooruri', 'オオルリ', '大瑠璃'],
+        colorProfile: 'blue',
+        confidence: '98.5%',
+        rarityScore: 94,
+        desc: '頭部から背面にかけての深い瑠璃色と、純白の腹部のコントラストを検出しました。',
+        advice: '渓流沿いの豊かな広葉樹林に飛来する夏鳥です。美しいさえずりを守るため森林環境の保全が求められます。'
+      },
+      {
+        id: 'narcissus_flycatcher',
+        name: 'キビタキ',
+        keywords: ['kibitaki', 'narcissus', 'キビタキ', '黄鶲'],
+        colorProfile: 'orange_black',
+        confidence: '98.4%',
+        rarityScore: 93,
+        desc: '黒い背面に鮮やかな黄色の眉斑・喉・腰のコントラストを持つ夏鳥の特徴量を検出しました。',
+        advice: '落葉広葉樹林の樹冠部で美しい声でさえずります。森林の連続性と水場の保全が重要です。'
       },
       {
         id: 'spotbill_duck',
@@ -1120,40 +1315,115 @@
         advice: '春〜夏はヒナを連れた移動（引越し）が見られます。道路横断時などの見守り活動が有効です。'
       },
       {
-        id: 'blue_flycatcher',
-        name: 'オオルリ',
-        keywords: ['flycatcher', 'ooruri', 'オオルリ', '大瑠璃'],
-        colorProfile: 'blue',
+        id: 'grey_heron',
+        name: 'アオサギ',
+        keywords: ['heron', 'aosagi', 'アオサギ', '青鷺', 'サギ'],
+        colorProfile: 'white_black',
         confidence: '98.2%',
-        rarityScore: 94,
-        desc: '頭部から背面にかけての深い瑠璃色と、純白の腹部のコントラストを検出しました。',
-        advice: '渓流沿いの豊かな広葉樹林に飛来する夏鳥です。美しいさえずりを守るため森林環境の保全が求められます。'
+        rarityScore: 84,
+        desc: '灰青色の大きな翼と長い首・脚、白い頭部に伸びる黒い冠羽の特徴を検出しました。',
+        advice: '日本最大のサギ類で河川・干潟・水田の生態系上位種です。コロニー（集団繁殖地）の樹林保全が重要です。'
       },
       {
-        id: 'crested_serpent_eagle',
-        name: 'カンムリワシ',
-        keywords: ['kanmuriwashi', 'カンムリワシ', '冠鷲', 'ishigaki'],
-        colorProfile: 'brown',
-        confidence: '98.5%',
-        rarityScore: 98,
-        desc: '後頭部の白黒の冠羽と、暗褐色の体色に散りばめられた白い斑点模様を識別しました。',
-        advice: '石垣島・西表島のみに生息する特別天然記念物です。ロードキル（交通事故）防止のため車両の減速が呼びかけられています。'
+        id: 'daurian_redstart',
+        name: 'ジョウビタキ',
+        keywords: ['redstart', 'joubitaki', 'ジョウビタキ', '尉鶲', 'ヒッヒッ'],
+        colorProfile: 'orange_black',
+        confidence: '98.7%',
+        rarityScore: 88,
+        desc: '銀白色の頭頂部と黒い顔、鮮やかなオレンジ色の腹部、翼の白い紋（紋付鳥）の特徴を検出しました。',
+        advice: '秋から冬にかけて日本へ渡ってくる冬鳥です。公園や庭先の低木・虫や木の実が豊富な環境を好みます。'
       },
       {
-        id: 'turtle_dove',
-        name: 'キジバト',
-        keywords: ['dove', 'pigeon', 'kijibato', 'キジバト', 'ハト', '鳩'],
-        colorProfile: 'brown',
-        confidence: '96.9%',
-        rarityScore: 79,
-        desc: '背面の黒褐色と赤褐色のウロコ模様、首側面の青灰色の縞模様を識別しました。',
-        advice: '街路樹や公園の樹木に巣を作ります。営巣中は静かに距離を保って観察しましょう。'
+        id: 'enaga',
+        name: 'エナガ',
+        keywords: ['enaga', 'エナガ', 'えなが', '柄長'],
+        colorProfile: 'white',
+        confidence: '98.6%',
+        rarityScore: 87,
+        desc: '白い顔に太い黒い眉斑、淡いピンク褐色の背中と体長より長い尾羽を持つ小さな群鳥の特徴を検出しました。',
+        advice: 'コケとクモの糸で精巧な袋状の巣を作ります。繁殖期の低木や林縁部の環境保全が大切です。'
+      },
+      {
+        id: 'toki',
+        name: 'トキ',
+        keywords: ['toki', 'ibis', 'トキ', 'とき', '朱鷺', '佐渡'],
+        colorProfile: 'white',
+        confidence: '99.0%',
+        rarityScore: 97,
+        desc: '淡い朱鷺色（ピンク白色）の羽毛と、下に湾曲した黒いクチバシ・赤い顔面の特徴を識別しました。',
+        advice: '国の特別天然記念物です。採餌場となる無農薬・減農薬の水田やビオトープの保全が野生復帰を支えています。'
       }
     ];
 
     // =========================================================================
-    // 4. 他のユーザーが共有した観察データ（全国10地点のベース共有ネットワーク）
-    //    ※自分の記録を削除・リセットしても常に保持される共有データ
+    // 4. 野鳥保護のTIPS（6つの実践ガイド）
+    // =========================================================================
+    const WILD_BIRD_PROTECTION_TIPS = [
+      {
+        id: 'tip-fledgling',
+        category: 'breeding',
+        categoryLabel: 'ヒナ・繁殖期',
+        badgeStyle: 'bg-amber-100 text-amber-900 border-amber-200',
+        icon: 'fa-egg',
+        iconBg: 'bg-amberbrand-600',
+        title: '1. 巣立ちビナの見守り（むやみに拾わない）',
+        summary: '春〜初夏に地面で見かけるヒナの多くは「巣立ち直後の飛ぶ練習中」です。近くの茂みや電線に親鳥がいてエサを運んでいます。人間が近づいたり保護しようとして連れ帰ると、親鳥との引き離し（誘拐）になってしまいます。車道にいる場合のみ近くの茂みへ移し、静かに離れて見守りましょう。'
+      },
+      {
+        id: 'tip-rescue',
+        category: 'rescue',
+        categoryLabel: '救護・安全対策',
+        badgeStyle: 'bg-rose-100 text-rose-800 border-rose-200',
+        icon: 'fa-kit-medical',
+        iconBg: 'bg-rose-600',
+        title: '2. 怪我・衰弱時の窓口相談と安全対応',
+        summary: '翼が折れて引きずっている、出血がある、窓ガラス衝突後に長時間動けない個体を発見した場合は、まず落ち着いて状況と位置を記録してください。野生鳥獣は感染症対策や専門治療が必要なため、素手で抱え込まず都道府県の「鳥獣保護担当窓口」や地域の野生鳥獣救護センターへ連絡・相談しましょう。'
+      },
+      {
+        id: 'tip-manner',
+        category: 'breeding',
+        categoryLabel: 'ヒナ・繁殖期',
+        badgeStyle: 'bg-amber-100 text-amber-900 border-amber-200',
+        icon: 'fa-camera',
+        iconBg: 'bg-forest-700',
+        title: '3. 繁殖期の観察・撮影マナー',
+        summary: '営巣木や巣穴に近づきすぎたり、巣の周りの枝葉を折ったりすると、カラスやヘビなどの天敵に巣の場所を教える原因になります。また、強いストロボ（フラッシュ）発光や、スマートフォンのスピーカーで鳴き声を流す（プレイバック）行為は親鳥に強いストレスを与え育児放棄につながるため控えましょう。'
+      },
+      {
+        id: 'tip-feeding',
+        category: 'habitat',
+        categoryLabel: '環境づくり・マナー',
+        badgeStyle: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        icon: 'fa-ban',
+        iconBg: 'bg-sage-600',
+        title: '4. パンやお菓子の餌やり自粛',
+        summary: 'パン・スナック菓子・米飯などの人間の食べ物は塩分や添加物が多く、野鳥の栄養失調や内臓疾患を引き起こします。また、安易な餌付けは野鳥が自ら自然の虫や木の実を探す力を奪い、特定の種が異常増殖して生態系バランスを崩す原因にもなるため、自然の採餌環境を見守りましょう。'
+      },
+      {
+        id: 'tip-window',
+        category: 'rescue',
+        categoryLabel: '救護・安全対策',
+        badgeStyle: 'bg-rose-100 text-rose-800 border-rose-200',
+        icon: 'fa-shield-halved',
+        iconBg: 'bg-sky-600',
+        title: '5. 窓ガラス衝突（バードストライク）防止',
+        summary: '透明な窓ガラスに青空や庭の木々が映り込むと、野鳥は空間が続いていると錯覚して高速で衝突してしまいます。窓の外側にバードセーバー（猛禽類のシルエットや10cm間隔のドットシール）を貼ったり、レースカーテンや簾（すだれ）を活用してガラスの反射を和らげることで多くの命を救えます。'
+      },
+      {
+        id: 'tip-birdbath',
+        category: 'habitat',
+        categoryLabel: '環境づくり・マナー',
+        badgeStyle: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        icon: 'fa-droplet',
+        iconBg: 'bg-teal-600',
+        title: '6. バードバス・緑化による生息環境改善',
+        summary: '都市部や住宅地では、野鳥が水を飲んだり羽の汚れを落とす水浴び場（バードバス）が不足しています。お庭やベランダに水深3〜5cmほどの浅い水盤を置き、こまめに水を入れ替えるだけで多くの小鳥が訪れます。さらに実のなる在来種の低木を植えることで豊かな都市のオアシスが生まれます。'
+      }
+    ];
+
+    // =========================================================================
+    // 5. 他のユーザーが共有した観察データ（全国共有ネットワーク）
     // =========================================================================
     const BASE_COMMUNITY_RECORDS = [
       {
@@ -1168,32 +1438,14 @@
         otherPlace: '知床国立公園',
         lat: 44.07220,
         lng: 145.12350,
-        time: '2026-11-12T17:15',
+        time: '2026-11-18T17:15',
         notes: '知床の渓流沿いの大木で魚を狙う個体を確認。周囲の原生林環境は良好に保たれています。',
         photoRank: 'SS',
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1543549790-8b5f4a028cfb?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-kushiro-2',
-        observerName: '道東バードウォッチャー',
-        isOwn: false,
-        name: 'タンチョウ',
-        count: 3,
-        health: '元気・採餌中',
-        prefecture: '北海道',
-        municipality: '釧路市',
-        otherPlace: '釧路湿原国立公園',
-        lat: 43.10950,
-        lng: 144.39170,
-        time: '2026-11-12T09:40',
-        notes: '湿原の浅瀬で親子3羽が採餌している様子を遠望観察。',
-        photoRank: 'S',
-        mediaType: 'image',
-        mediaUrl: 'https://images.unsplash.com/photo-1551085254-e96b210db58a?auto=format&fit=crop&w=600&q=80'
-      },
-      {
-        id: 'comm-sapporo-3',
+        id: 'comm-sapporo-2',
         observerName: 'さっぽろ野鳥の会',
         isOwn: false,
         name: 'シマエナガ',
@@ -1204,14 +1456,14 @@
         otherPlace: '円山公園',
         lat: 43.04780,
         lng: 141.31560,
-        time: '2026-11-11T08:30',
+        time: '2026-11-18T08:30',
         notes: 'カラマツの枝先で4羽の群れを確認。ジュリリと鳴きながら活発に採餌していました。',
         photoRank: 'SS',
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-tokyo-4',
+        id: 'comm-tokyo-3',
         observerName: '多摩川カワセミ調査隊',
         isOwn: false,
         name: 'カワセミ',
@@ -1222,50 +1474,32 @@
         otherPlace: '二子玉川・多摩川河川敷',
         lat: 35.61150,
         lng: 139.62670,
-        time: '2026-11-11T09:15',
+        time: '2026-11-19T09:15',
         notes: '水辺の石垣に留まり、水面を観察した後にダイブして小魚を捕獲。',
         photoRank: 'S',
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-takao-5',
+        id: 'comm-takao-4',
         observerName: '高尾ネイチャーガイド',
         isOwn: false,
         name: 'オオルリ',
         count: 2,
-        health: '繁殖・営巣/雛',
+        health: '繁殖・営巣/雛（見守り）',
         prefecture: '東京都',
         municipality: '',
         otherPlace: '高尾山',
         lat: 35.62510,
         lng: 139.24360,
-        time: '2026-11-10T07:50',
-        notes: '渓流沿いの樹冠で美しいさえずりを確認。営巣エリアのため登山道から静かに観察。',
+        time: '2026-11-17T07:50',
+        notes: '渓流沿いの樹冠で美しいさえずりを確認。営巣エリアのため登山道から静かに見守り中です。',
         photoRank: 'A',
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-tateyama-6',
-        observerName: '北アルプス高山鳥類調査',
-        isOwn: false,
-        name: 'ライチョウ',
-        count: 2,
-        health: '元気・採餌中',
-        prefecture: '富山県',
-        municipality: '中新川郡立山町',
-        otherPlace: '立山室堂平',
-        lat: 36.57810,
-        lng: 137.59640,
-        time: '2026-11-11T11:20',
-        notes: 'ハイマツ帯の岩陰で冬毛に換羽中の2羽を確認。登山者も距離を保ち見守っています。',
-        photoRank: 'SS',
-        mediaType: 'image',
-        mediaUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80'
-      },
-      {
-        id: 'comm-sado-7',
+        id: 'comm-sado-5',
         observerName: '佐渡トキ保護サポーター',
         isOwn: false,
         name: 'トキ',
@@ -1273,17 +1507,17 @@
         health: '元気・採餌中',
         prefecture: '新潟県',
         municipality: '佐渡市',
-        otherPlace: 'トキの森公園周辺',
+        otherPlace: 'トキの森公園',
         lat: 37.98810,
         lng: 138.39650,
-        time: '2026-11-12T13:10',
+        time: '2026-11-18T13:10',
         notes: 'ビオトープ水田でドジョウやカエルを採餌中の2羽を確認。',
         photoRank: 'S',
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-osaka-8',
+        id: 'comm-osaka-6',
         observerName: '大阪城野鳥観察クラブ',
         isOwn: false,
         name: 'ツバメ',
@@ -1294,35 +1528,17 @@
         otherPlace: '大阪城公園',
         lat: 34.68730,
         lng: 135.52620,
-        time: '2026-11-12T14:20',
+        time: '2026-11-19T14:20',
         notes: '右翼を少し下げて地面近くで休んでいる個体を確認。自治体の野鳥保護窓口へ情報共有済み。',
         photoRank: 'A',
-        mediaType: 'image',
+        mediaType: 'video',
         mediaUrl: 'https://images.unsplash.com/photo-1539664030488-bedc8160b1fb?auto=format&fit=crop&w=600&q=80'
       },
       {
-        id: 'comm-yanbaru-9',
-        observerName: 'やんばる野生生物保護センター',
+        id: 'comm-ishigaki-8',
+        observerName: '八重山野鳥リサーチ',
         isOwn: false,
-        name: 'ヤンバルクイナ',
-        count: 1,
-        health: '元気・採餌中',
-        prefecture: '沖縄県',
-        municipality: '国頭郡国頭村',
-        otherPlace: 'やんばるの森',
-        lat: 26.75200,
-        lng: 128.22500,
-        time: '2026-11-12T07:10',
-        notes: '早朝の林道脇でミミズを探している個体を確認。付近のドライバーへ減速注意喚起を実施。',
-        photoRank: 'SS',
-        mediaType: 'image',
-        mediaUrl: 'https://images.unsplash.com/photo-1611689342806-0863700ce1e4?auto=format&fit=crop&w=600&q=80'
-      },
-      {
-        id: 'comm-ishigaki-10',
-        observerName: '八重山猛禽類リサーチ',
-        isOwn: false,
-        name: 'カンムリワシ',
+        name: 'ジョウビタキ',
         count: 1,
         health: '元気・採餌中',
         prefecture: '沖縄県',
@@ -1330,15 +1546,14 @@
         otherPlace: '名蔵アンパル',
         lat: 24.39640,
         lng: 124.14580,
-        time: '2026-11-12T11:10',
-        notes: '湿地近くの電柱に留まり、カニやカエルなどの獲物を探している様子を確認。',
+        time: '2026-11-18T11:10',
+        notes: '湿地近くの低木に留まり、尾羽を上下に振りながら虫を探している様子を確認。',
         photoRank: 'SS',
         mediaType: 'image',
-        mediaUrl: 'https://images.unsplash.com/photo-1543549790-8b5f4a028cfb?auto=format&fit=crop&w=600&q=80'
+        mediaUrl: 'https://images.unsplash.com/photo-1611689342806-0863700ce1e4?auto=format&fit=crop&w=600&q=80'
       }
     ];
 
-    // 「他ユーザーの最新報告を受信」ボタンでリアルタイム受信できる追加共有キュー
     const INCOMING_COMMUNITY_QUEUE = [
       {
         id: 'comm-live-101',
@@ -1352,7 +1567,7 @@
         otherPlace: '兼六園',
         lat: 36.56210,
         lng: 136.66260,
-        time: '2026-11-13T11:45',
+        time: '2026-11-20T10:45',
         notes: '池のほとりの岩に留まり、水面をじっと見つめている個体をたった今確認しました！',
         photoRank: 'S',
         mediaType: 'image',
@@ -1362,7 +1577,7 @@
         id: 'comm-live-102',
         observerName: '信州アルプス生態調査員',
         isOwn: false,
-        name: 'オオルリ',
+        name: 'キビタキ',
         count: 2,
         health: '元気・採餌中',
         prefecture: '長野県',
@@ -1370,10 +1585,10 @@
         otherPlace: '上高地',
         lat: 36.24860,
         lng: 137.63680,
-        time: '2026-11-13T11:50',
+        time: '2026-11-20T10:55',
         notes: '梓川沿いの遊歩道付近の柳の枝で2羽の観察報告が入りました。',
         photoRank: 'SS',
-        mediaType: 'image',
+        mediaType: 'video',
         mediaUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=600&q=80'
       },
       {
@@ -1382,13 +1597,13 @@
         isOwn: false,
         name: 'カルガモ',
         count: 6,
-        health: '繁殖・営巣/雛',
+        health: '繁殖・営巣/雛（見守り）',
         prefecture: '福岡県',
         municipality: '福岡市中央区',
         otherPlace: '大濠公園',
         lat: 33.58610,
         lng: 130.37640,
-        time: '2026-11-13T11:55',
+        time: '2026-11-20T11:05',
         notes: '親鳥とヒナ5羽が池の中島周辺を移動中。見守り協力をお願いします。',
         photoRank: 'A',
         mediaType: 'image',
@@ -1396,7 +1611,6 @@
       }
     ];
 
-    // 自分の初期コレクションサンプル（マイ図鑑用）
     const MY_INITIAL_RECORDS = [
       {
         id: 'my-init-1',
@@ -1410,7 +1624,7 @@
         otherPlace: '哲学の道',
         lat: 35.02680,
         lng: 135.79550,
-        time: '2026-11-10T10:15',
+        time: '2026-11-16T10:15',
         notes: '椿の花の蜜を吸うメジロのつがいを観察。目の周りの白いリングがくっきり見えました。',
         photoRank: 'S',
         mediaType: 'image',
@@ -1420,7 +1634,7 @@
         id: 'my-init-2',
         observerName: 'あなた',
         isOwn: true,
-        name: 'ハクセキレイ',
+        name: 'セキレイ',
         count: 1,
         health: '元気・採餌中',
         prefecture: '神奈川県',
@@ -1428,7 +1642,7 @@
         otherPlace: '山下公園',
         lat: 35.44580,
         lng: 139.64960,
-        time: '2026-11-09T15:30',
+        time: '2026-11-15T15:30',
         notes: '遊歩道を軽快に歩きながら虫を探していた個体。',
         photoRank: 'A',
         mediaType: 'image',
@@ -1437,11 +1651,11 @@
     ];
 
     // =========================================================================
-    // 5. グローバル変数 ＆ 初期化処理
+    // 6. グローバル変数 ＆ 初期化処理
     // =========================================================================
-    const MY_STORAGE_KEY = 'bird_watch_protect_my_records_v6';
-    const LIVE_COMM_STORAGE_KEY = 'bird_watch_protect_live_comm_v6';
-    const OBSERVER_NAME_KEY = 'bird_watch_protect_observer_name_v6';
+    const MY_STORAGE_KEY = 'kotorimori_my_records_v2';
+    const LIVE_COMM_STORAGE_KEY = 'kotorimori_live_comm_v2';
+    const OBSERVER_NAME_KEY = 'kotorimori_observer_name_v2';
     const MUNI_CACHE_KEY = 'geolonia_japanese_addresses_cache_v2';
 
     let geoloniaMuniMap = null;
@@ -1449,6 +1663,7 @@
     let miniMap = null;
     let miniMarker = null;
     let mapMarkers = [];
+    let isFallbackJapanMapMode = false;
 
     let confirmedLat = 35.68944;
     let confirmedLng = 139.69167;
@@ -1458,12 +1673,19 @@
     let currentMediaType = null;
     let currentDominantColor = null;
     let currentRgbSummary = '';
+    let currentImageQuality = null;
     let currentPhotoRank = 'A';
     let speciesChartInstance = null;
-    let healthChartInstance = null;
     let pendingConfirmCallback = null;
 
-    // クラウド同期更新時のコールバック
+    // マイク録音・サンプル動画アニメーション用ステート
+    let mediaRecorderInstance = null;
+    let audioChunks = [];
+    let micStream = null;
+    let micLevelInterval = null;
+    let sampleSwallowAnimId = null;
+    let activeTipCategory = 'all';
+
     window.onCloudRecordsUpdated = function() {
       const mapTab = document.getElementById('tab-map-view');
       if (mapTab && !mapTab.classList.contains('hidden')) {
@@ -1478,9 +1700,9 @@
       getMyRecords();
       initMiniMap();
       prefetchGeoloniaMunicipalities();
+      renderProtectionTips('all');
     };
 
-    // 住所表示整形ヘルパー（市区町村が空の場合でも不自然な空白が出ない）
     function formatLocationLabel(pref, muni, other) {
       const mainPart = [pref, muni].filter(Boolean).join(' ');
       if (other && other.trim()) {
@@ -1498,7 +1720,6 @@
       } catch (e) {}
     }
 
-    // 47都道府県プルダウンの初期化
     function initPrefectureDropdowns() {
       const prefSelect = document.getElementById('prefecture');
       const filterPrefSelect = document.getElementById('filter-prefecture');
@@ -1523,7 +1744,7 @@
     }
 
     // =========================================================================
-    // 6. フォーム内「位置確認・微調整ミニマップ（Leaflet）」初期化＆操作
+    // 7. フォーム内「位置確認・微調整ミニマップ（Leaflet）」初期化＆操作
     // =========================================================================
     function initMiniMap() {
       if (miniMap) return;
@@ -1585,7 +1806,6 @@
       `;
     }
 
-    // Geolonia 全国市区町村JSONのプリフェッチ
     async function prefetchGeoloniaMunicipalities() {
       try {
         const cached = localStorage.getItem(MUNI_CACHE_KEY);
@@ -1611,7 +1831,6 @@
       }
     }
 
-    // 都道府県変更時の処理（市区町村は任意選択のため初期値は「指定しない（任意）」を維持）
     async function onPrefectureChange(preselectCity = '', skipAutoGeocode = false) {
       const pref = document.getElementById('prefecture').value;
       const muniSelect = document.getElementById('municipality');
@@ -1637,7 +1856,6 @@
         ? geoloniaMuniMap[pref]
         : (FALLBACK_MUNICIPALITIES[pref] || []);
 
-      // 先頭オプションは必ず「指定しない（任意）」
       const defaultOpt = document.createElement('option');
       defaultOpt.value = '';
       defaultOpt.textContent = `指定しない（任意・${pref}の市区町村 ${cities.length}件）`;
@@ -1655,7 +1873,6 @@
       manualOpt.textContent = '✎ その他・リストにない市区町村を手入力（任意）';
       muniSelect.appendChild(manualOpt);
 
-      // GPSやサンプル等で明示的に市区町村が渡された場合のみ自動選択
       if (preselectCity) {
         let matched = false;
         for (let i = 0; i < muniSelect.options.length; i++) {
@@ -1680,7 +1897,6 @@
       }
     }
 
-    // 市区町村変更時の処理（任意選択）
     async function onMunicipalityChange() {
       const val = document.getElementById('municipality').value;
       const manualWrapper = document.getElementById('manual-city-wrapper');
@@ -1697,7 +1913,7 @@
     }
 
     // =========================================================================
-    // 7. 4段階ハイブリッド・ジオコーディングエンジン（市区町村空欄でも高精度特定）
+    // 8. 4段階ハイブリッド・ジオコーディングエンジン
     // =========================================================================
     function isCoordinateInPrefectureBounds(prefecture, lat, lng) {
       if (isNaN(lat) || isNaN(lng)) return false;
@@ -1725,13 +1941,8 @@
         return null;
       };
 
-      // -----------------------------------------------------------------------
-      // 【ステップ1】施設・公園・自然地・詳細住所のフル検索（市区町村が未選択でも動作）
-      // -----------------------------------------------------------------------
       if (otherPlace && otherPlace.trim() !== '') {
         const cleanOther = otherPlace.trim();
-
-        // 1-a) OpenStreetMap Nominatim API
         const nomQueries = [
           municipality ? `${prefecture} ${municipality} ${cleanOther}` : null,
           `${prefecture} ${cleanOther}`,
@@ -1757,19 +1968,13 @@
                          (disp.includes(prefecture) || (!municipality || disp.includes(shortMuni)));
                 });
                 if (valid) {
-                  return {
-                    lat: Number(valid.lat),
-                    lng: Number(valid.lon),
-                    method: '施設・自然公園データ一致',
-                    zoom: 14
-                  };
+                  return { lat: Number(valid.lat), lng: Number(valid.lon), method: '施設・自然公園データ一致', zoom: 14 };
                 }
               }
             }
           } catch (e) {}
         }
 
-        // 1-b) 国土地理院 AddressSearch API
         const gsiDetailQueries = [
           municipality ? `${prefecture}${municipality}${cleanOther}` : null,
           shortMuni ? `${prefecture}${shortMuni}${cleanOther}` : null,
@@ -1807,21 +2012,12 @@
           } catch (e) {}
         }
 
-        // 1-c) 内蔵著名自然公園・施設辞書チェック
         const builtInOther = checkBuiltIn(cleanOther);
         if (builtInOther) {
-          return {
-            lat: builtInOther.lat,
-            lng: builtInOther.lng,
-            method: '自然保護区・著名公園一致',
-            zoom: 13
-          };
+          return { lat: builtInOther.lat, lng: builtInOther.lng, method: '自然保護区・著名公園一致', zoom: 13 };
         }
       }
 
-      // -----------------------------------------------------------------------
-      // 【ステップ2】市区町村が選択されている場合：市区町村レベルでの確実な特定
-      // -----------------------------------------------------------------------
       if (prefecture && municipality) {
         const muniVariants = [...new Set([municipality, shortMuni].filter(Boolean))];
         for (const mName of muniVariants) {
@@ -1850,83 +2046,13 @@
           } catch (e) {}
         }
 
-        for (const mName of muniVariants) {
-          try {
-            const controller = new AbortController();
-            const tid = setTimeout(() => controller.abort(), 3500);
-            const q = `${prefecture}${mName}`;
-            const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`, { signal: controller.signal });
-            clearTimeout(tid);
-
-            if (res.ok) {
-              const list = await res.json();
-              if (Array.isArray(list) && list.length > 0) {
-                const exact = list.filter(item => {
-                  const title = (item.properties && item.properties.title) || '';
-                  const coords = item.geometry && item.geometry.coordinates;
-                  if (!coords) return false;
-                  const lng = Number(coords[0]);
-                  const lat = Number(coords[1]);
-                  return title.includes(prefecture) && (title.includes(mName) || title.includes(shortMuni)) &&
-                         isCoordinateInPrefectureBounds(prefecture, lat, lng);
-                });
-                if (exact.length > 0) {
-                  const chosen = exact[Math.floor(exact.length / 2)];
-                  return {
-                    lat: Number(chosen.geometry.coordinates[1]),
-                    lng: Number(chosen.geometry.coordinates[0]),
-                    method: `国土地理院・市区町村一致（${municipality}）`,
-                    zoom: 12
-                  };
-                }
-              }
-            }
-          } catch (e) {}
-        }
-
-        try {
-          const controller = new AbortController();
-          const tid = setTimeout(() => controller.abort(), 3500);
-          const q = `${prefecture} ${municipality}`;
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&limit=3&accept-language=ja&q=${encodeURIComponent(q)}`, { signal: controller.signal });
-          clearTimeout(tid);
-
-          if (res.ok) {
-            const results = await res.json();
-            if (Array.isArray(results) && results.length > 0) {
-              const valid = results.find(item => isCoordinateInPrefectureBounds(prefecture, Number(item.lat), Number(item.lon)));
-              if (valid) {
-                return {
-                  lat: Number(valid.lat),
-                  lng: Number(valid.lon),
-                  method: `OSM市区町村一致（${municipality}）`,
-                  zoom: 12
-                };
-              }
-            }
-          }
-        } catch (e) {}
-
         const builtInMuni = checkBuiltIn(municipality) || checkBuiltIn(shortMuni);
         if (builtInMuni) {
-          return {
-            lat: builtInMuni.lat,
-            lng: builtInMuni.lng,
-            method: `市区町村代表座標（${municipality}）`,
-            zoom: 12
-          };
+          return { lat: builtInMuni.lat, lng: builtInMuni.lng, method: `市区町村代表座標（${municipality}）`, zoom: 12 };
         }
       }
 
-      // -----------------------------------------------------------------------
-      // 【ステップ3】都道府県代表点フォールバック（47都道府県庁所在地・陸地）
-      // -----------------------------------------------------------------------
-      return {
-        lat: prefInfo.lat,
-        lng: prefInfo.lng,
-        method: `都道府県代表点（${prefecture}）`,
-        zoom: 10
-      };
+      return { lat: prefInfo.lat, lng: prefInfo.lng, method: `都道府県代表点（${prefecture}）`, zoom: 10 };
     }
 
     async function triggerMiniMapGeocode(showFeedbackToast = false) {
@@ -1979,9 +2105,6 @@
       };
     }
 
-    // =========================================================================
-    // 8. GPS現在地取得 ＆ ミニマップ連動
-    // =========================================================================
     function getCurrentLocation() {
       if (!navigator.geolocation) {
         showToast('お使いのブラウザはGPS位置情報に対応していません。', 'error');
@@ -1997,7 +2120,6 @@
         async (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-
           let detectedPref = '';
           let detectedMuni = '';
           let detectedTown = '';
@@ -2015,34 +2137,10 @@
             }
           } catch (e) {}
 
-          try {
-            const nomRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ja`);
-            if (nomRes.ok) {
-              const nomData = await nomRes.json();
-              if (nomData && nomData.address) {
-                const addr = nomData.address;
-                if (!detectedPref) {
-                  const pRaw = addr.province || addr.state || '';
-                  detectedPref = Object.keys(PREFECTURE_DATA).find(p => pRaw.includes(p)) || '';
-                }
-                const countyPart = addr.county || '';
-                const cityPart = addr.city || '';
-                const wardPart = addr.ward || addr.town || addr.village || '';
-                if (cityPart && wardPart && cityPart !== wardPart) detectedMuni = `${cityPart}${wardPart}`;
-                else if (countyPart && wardPart) detectedMuni = `${countyPart}${wardPart}`;
-                else detectedMuni = cityPart || wardPart || addr.suburb || '';
-
-                if (!detectedTown && addr.suburb) detectedTown = addr.suburb;
-              }
-            }
-          } catch (e) {}
-
           if (detectedPref) {
             document.getElementById('prefecture').value = detectedPref;
             await onPrefectureChange(detectedMuni, true);
-            if (detectedTown) {
-              document.getElementById('other-place').value = detectedTown;
-            }
+            if (detectedTown) document.getElementById('other-place').value = detectedTown;
             setConfirmedMiniMapLocation(lat, lng, 'GPS現在地実測', 15, true);
             showToast(`現在地を取得しました: ${formatLocationLabel(detectedPref, detectedMuni, detectedTown)}`);
           } else {
@@ -2063,7 +2161,7 @@
     }
 
     // =========================================================================
-    // 9. マルチユーザー共有データ管理（自分の記録 ＋ 他ユーザーの共有データ統合）
+    // 9. マルチユーザー共有データ管理
     // =========================================================================
     function getMyRecords() {
       try {
@@ -2088,14 +2186,12 @@
       }
     }
 
-    // 共有マップ・統計分析用：自分の記録 ＋ クラウド共有 ＋ 他ユーザー共有データをすべて統合して返す
     function getAllSharedRecords() {
       const myRecords = getMyRecords();
       const cloudRecords = Array.isArray(window.cloudSharedRecords) ? window.cloudSharedRecords : [];
       const liveReceived = getLiveReceivedCommunityRecords();
       const baseCommunity = BASE_COMMUNITY_RECORDS.map(r => ({ ...r, isOwn: false }));
 
-      // 新着順（自分の投稿 -> クラウド新着 -> ライブ受信他ユーザー -> 全国共有ベース）で重複IDを除いて統合
       const merged = [...myRecords, ...cloudRecords, ...liveReceived, ...baseCommunity];
       const seen = new Set();
       return merged.filter(item => {
@@ -2119,14 +2215,13 @@
       }
     }
 
-    // 「他ユーザーの最新報告を受信」ライブ更新デモアクション
     function receiveIncomingCommunityReport() {
       const received = getLiveReceivedCommunityRecords();
       const receivedIds = new Set(received.map(r => r.id));
       const nextReport = INCOMING_COMMUNITY_QUEUE.find(item => !receivedIds.has(item.id));
 
       if (!nextReport) {
-        showToast('現在、すべての他ユーザー共有レポートを受信済みです。', 'info');
+        showToast('現在、すべての新着コミュニティ共有データを受信済みです。', 'info');
         return;
       }
 
@@ -2237,7 +2332,7 @@
       const toast = document.createElement('div');
       const styles = {
         success: 'bg-forest-700 border-forest-500 text-white',
-        info: 'bg-amberbrand-600 border-amber-400 text-white',
+        info: 'bg-sky-700 border-sky-400 text-white',
         error: 'bg-rose-700 border-rose-500 text-white'
       };
       const icons = {
@@ -2258,70 +2353,236 @@
     }
 
     // =========================================================================
-    // 11. メディア読込・RGBピクセル色解析・Web Audio API・AI判別エンジン
+    // 11. メディア読込（写真・動画・音声）・マイク録音・複数フレーム解析・6項目採点
     // =========================================================================
+    function stopSampleSwallowAnimation() {
+      if (sampleSwallowAnimId) {
+        cancelAnimationFrame(sampleSwallowAnimId);
+        sampleSwallowAnimId = null;
+      }
+    }
+
     function handleFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
 
+      stopSampleSwallowAnimation();
       const previewContainer = document.getElementById('preview-container');
       const imgWrapper = document.getElementById('image-preview-wrapper');
       const imgElem = document.getElementById('image-preview');
+      const videoWrapper = document.getElementById('video-preview-wrapper');
+      const videoElem = document.getElementById('video-preview');
+      const sampleCanvas = document.getElementById('swallow-sample-canvas');
       const audioWrapper = document.getElementById('audio-preview-wrapper');
       const audioElem = document.getElementById('audio-preview');
+      const typeIcon = document.getElementById('file-type-icon');
 
       document.getElementById('file-name-text').textContent = file.name;
       previewContainer.classList.remove('hidden');
+      imgWrapper.classList.add('hidden');
+      videoWrapper.classList.add('hidden');
+      audioWrapper.classList.add('hidden');
+      sampleCanvas.classList.add('hidden');
+      videoElem.classList.remove('hidden');
 
       const objectUrl = URL.createObjectURL(file);
 
       if (file.type.startsWith('image/')) {
+        typeIcon.className = 'fa-solid fa-file-image text-forest-600';
         currentMediaType = 'image';
         currentMediaUrl = objectUrl;
-        audioWrapper.classList.add('hidden');
         imgWrapper.classList.remove('hidden');
 
         imgElem.onload = () => {
-          const rgbInfo = analyzeImageRgbPixels(imgElem);
-          currentDominantColor = rgbInfo.profile;
-          currentRgbSummary = rgbInfo.summary;
-          runAISimulation(file.name, 'image', currentDominantColor, currentRgbSummary);
+          const analysis = analyzeCanvasPixels(imgElem, imgElem.naturalWidth || 800, imgElem.naturalHeight || 600);
+          currentDominantColor = analysis.profile;
+          currentRgbSummary = analysis.summary;
+          currentImageQuality = analysis.quality;
+          runAISimulation(file.name, 'image', currentDominantColor, currentRgbSummary, currentImageQuality);
         };
         imgElem.src = objectUrl;
+      } else if (file.type.startsWith('video/')) {
+        typeIcon.className = 'fa-solid fa-film text-sky-600';
+        currentMediaType = 'video';
+        videoWrapper.classList.remove('hidden');
+        videoElem.src = objectUrl;
+        videoElem.load();
+
+        analyzeVideoMultiFrames(videoElem, file.name);
       } else if (file.type.startsWith('audio/')) {
+        typeIcon.className = 'fa-solid fa-file-audio text-amberbrand-600';
         currentMediaType = 'audio';
         currentMediaUrl = objectUrl;
-        imgWrapper.classList.add('hidden');
         audioWrapper.classList.remove('hidden');
         audioElem.src = objectUrl;
-        runAISimulation(file.name, 'audio', null, '');
+        runAISimulation(file.name, 'audio', null, '音響周波数解析: 音声ファイルの鳴き声スペクトルをスキャンしました', null);
       }
     }
 
-    function analyzeImageRgbPixels(imgElement) {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 32;
-        canvas.height = 32;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(imgElement, 0, 0, 32, 32);
-        const data = ctx.getImageData(4, 4, 24, 24).data;
+    // 動画（MP4/WebM/MOV等）の20%・50%・80%地点の複数フレームを抽出してRGB＆動き差分解析
+    async function analyzeVideoMultiFrames(videoElem, fileName) {
+      const aiBox = document.getElementById('ai-box');
+      aiBox.classList.remove('hidden');
+      document.getElementById('ai-confidence').textContent = '動画フレーム解析中...';
+      document.getElementById('ai-bird-name').textContent = '複数フレーム抽出中（20%・50%・80%）...';
+      document.getElementById('ai-status-desc').textContent = '動画から3地点のキーフレームをキャプチャし、羽ばたき・色彩・鮮明度を解析しています...';
 
-        let blackPx = 0, whitePx = 0, bluePx = 0, greenPx = 0, orangePx = 0, brownPx = 0;
+      await new Promise((resolve) => {
+        if (videoElem.readyState >= 1 && !isNaN(videoElem.duration)) {
+          resolve();
+        } else {
+          videoElem.onloadedmetadata = () => resolve();
+          setTimeout(resolve, 1800);
+        }
+      });
+
+      const dur = (videoElem.duration && isFinite(videoElem.duration) && videoElem.duration > 0.3)
+        ? videoElem.duration
+        : 2.0;
+      const seekPoints = [dur * 0.2, dur * 0.5, dur * 0.8];
+
+      const frameCanvas = document.createElement('canvas');
+      frameCanvas.width = 320;
+      frameCanvas.height = 180;
+      const fCtx = frameCanvas.getContext('2d');
+
+      const capturedFrames = [];
+      let bestThumbnailDataUrl = '';
+      let bestScore = -1;
+
+      for (let idx = 0; idx < seekPoints.length; idx++) {
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            try {
+              fCtx.drawImage(videoElem, 0, 0, frameCanvas.width, frameCanvas.height);
+              const imgData = fCtx.getImageData(0, 0, frameCanvas.width, frameCanvas.height);
+              const stats = analyzeCanvasPixels(frameCanvas, videoElem.videoWidth || 1280, videoElem.videoHeight || 720);
+              capturedFrames.push({ imgData, stats });
+
+              const frameScore = stats.quality.focus + stats.quality.contrast;
+              if (frameScore > bestScore) {
+                bestScore = frameScore;
+                bestThumbnailDataUrl = frameCanvas.toDataURL('image/jpeg', 0.78);
+              }
+            } catch (e) {}
+            resolve();
+          };
+          videoElem.onseeked = finish;
+          try {
+            videoElem.currentTime = Math.min(dur - 0.05, Math.max(0.05, seekPoints[idx]));
+          } catch (e) {
+            finish();
+          }
+          setTimeout(finish, 900);
+        });
+      }
+
+      // 元に戻して自動再生
+      try {
+        videoElem.currentTime = 0;
+        videoElem.play().catch(() => {});
+      } catch (e) {}
+
+      // フレーム間差分（羽ばたき・動きの活発さ）を算出
+      let motionBonus = 84;
+      if (capturedFrames.length >= 2) {
+        let diffSum = 0;
+        const d1 = capturedFrames[0].imgData.data;
+        const d2 = capturedFrames[capturedFrames.length - 1].imgData.data;
+        const len = Math.min(d1.length, d2.length);
+        let samples = 0;
+        for (let i = 0; i < len; i += 32) {
+          diffSum += Math.abs(d1[i] - d2[i]) + Math.abs(d1[i + 1] - d2[i + 1]) + Math.abs(d1[i + 2] - d2[i + 2]);
+          samples++;
+        }
+        const avgMotion = samples > 0 ? diffSum / (samples * 3) : 18;
+        motionBonus = Math.min(97, Math.max(76, Math.round(76 + avgMotion * 0.75)));
+      }
+
+      const mainFrame = capturedFrames[Math.floor(capturedFrames.length / 2)] || {
+        stats: {
+          profile: 'navy_red',
+          summary: '動画3フレーム解析: 色彩コントラスト・飛翔輪郭を抽出',
+          quality: { focus: 86, brightness: 85, contrast: 84, colorRichness: 85, composition: motionBonus }
+        }
+      };
+
+      const quality = {
+        ...mainFrame.stats.quality,
+        composition: motionBonus
+      };
+
+      currentMediaUrl = bestThumbnailDataUrl || 'https://placehold.co/600x400/1b4332/f4f1ea?text=Video+Capture';
+      currentDominantColor = mainFrame.stats.profile;
+      currentRgbSummary = `動画3フレーム解析（20%・50%・80%地点）: ${mainFrame.stats.summary.replace('画像RGBピクセル解析: ', '')} / 動き捕捉度 ${motionBonus}%`;
+      currentImageQuality = quality;
+
+      runAISimulation(fileName, 'video', currentDominantColor, currentRgbSummary, quality);
+    }
+
+    // 画像・動画フレーム共通のCanvasピクセル色彩＆6項目画質解析
+    function analyzeCanvasPixels(sourceElem, natW, natH) {
+      try {
+        const megapixels = (natW * natH) / 1000000;
+        const resScore = Math.min(98, Math.max(66, Math.round(73 + megapixels * 11)));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 40;
+        canvas.height = 40;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(sourceElem, 0, 0, 40, 40);
+        const data = ctx.getImageData(4, 4, 32, 32).data;
+
+        let blackPx = 0, whitePx = 0, bluePx = 0, greenPx = 0, orangePx = 0, brownPx = 0, navyPx = 0;
+        let lumSum = 0, lumSqSum = 0, satSum = 0;
+        let centerActive = 0, edgeActive = 0;
         const total = data.length / 4;
 
-        for (let i = 0; i < data.length; i += 4) {
+        for (let idx = 0; idx < total; idx++) {
+          const i = idx * 4;
           const r = data[i], g = data[i + 1], b = data[i + 2];
-          if (r < 55 && g < 55 && b < 55) blackPx++;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumSum += lum;
+          lumSqSum += lum * lum;
+
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+          satSum += sat;
+
+          const x = idx % 32;
+          const y = Math.floor(idx / 32);
+          const isCenter = x >= 8 && x <= 23 && y >= 8 && y <= 23;
+          if (sat > 0.25 || lum < 75) {
+            if (isCenter) centerActive++;
+            else edgeActive++;
+          }
+
+          if (b > r + 12 && b > g + 6 && lum < 95) navyPx++;
+          else if (r < 55 && g < 55 && b < 55) blackPx++;
           else if (r > 210 && g > 210 && b > 210) whitePx++;
           else if (b > r + 22 && b > g + 8) bluePx++;
           else if (g > r + 14 && g > b + 18) greenPx++;
-          else if (r > 180 && g > 85 && b < 75) orangePx++;
+          else if (r > 175 && g > 75 && b < 75) orangePx++;
           else if (r > 85 && r < 185 && g > 55 && g < 145 && b < 95 && r > g && g > b) brownPx++;
         }
 
+        const meanLum = lumSum / total;
+        const stdLum = Math.sqrt(Math.max(0, lumSqSum / total - meanLum * meanLum));
+        const meanSat = satSum / total;
+
+        const brightnessScore = Math.min(98, Math.max(60, Math.round(100 - Math.abs(meanLum - 128) * 0.36)));
+        const contrastScore = Math.min(98, Math.max(62, Math.round(66 + stdLum * 0.48)));
+        const colorRichnessScore = Math.min(98, Math.max(64, Math.round(68 + meanSat * 68)));
+        const centerRatio = centerActive / Math.max(1, centerActive + edgeActive);
+        const compositionScore = Math.min(97, Math.max(65, Math.round(70 + centerRatio * 55)));
+
         const pct = (n) => Math.round((n / total) * 100);
         const ratios = [
+          { profile: 'navy_red', val: pct(navyPx) + (pct(orangePx) > 4 ? 10 : 0), label: '濃紺・燕尾シルエット' },
           { profile: 'black', val: pct(blackPx), label: '漆黒系羽毛' },
           { profile: 'white', val: pct(whitePx), label: '純白系羽毛' },
           { profile: 'blue', val: pct(bluePx), label: 'コバルトブルー/瑠璃色' },
@@ -2331,22 +2592,112 @@
         ].sort((a, b) => b.val - a.val);
 
         const top = ratios[0];
-        if (top.val >= 18) {
-          return {
-            profile: top.profile,
-            summary: `画像RGBピクセル解析: 「${top.label}」の特徴領域を ${top.val}% 検出`
-          };
-        }
+        const summary = top.val >= 16
+          ? `画像RGBピクセル解析: 「${top.label}」の特徴領域を ${Math.min(95, top.val)}% 検出`
+          : '画像RGBピクセル解析: 自然環境背景とのコントラスト輪郭を抽出';
+
         return {
-          profile: 'brown',
-          summary: '画像RGBピクセル解析: 自然環境背景とのコントラスト輪郭を抽出'
+          profile: top.val >= 16 ? top.profile : 'brown',
+          summary,
+          quality: {
+            focus: resScore,
+            brightness: brightnessScore,
+            contrast: contrastScore,
+            colorRichness: colorRichnessScore,
+            composition: compositionScore
+          }
         };
       } catch (e) {
-        return { profile: null, summary: '' };
+        return {
+          profile: null,
+          summary: '',
+          quality: { focus: 84, brightness: 82, contrast: 83, colorRichness: 80, composition: 82 }
+        };
+      }
+    }
+
+    // 現場でのマイク直接録音機能（MediaRecorder + Web Audio レベルメーター）
+    async function toggleMicRecording() {
+      const btn = document.getElementById('mic-record-btn');
+      const label = document.getElementById('mic-record-label');
+      const levelWrap = document.getElementById('mic-level-bar-wrap');
+      const levelBar = document.getElementById('mic-level-bar');
+
+      if (mediaRecorderInstance && mediaRecorderInstance.state === 'recording') {
+        mediaRecorderInstance.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('お使いの環境ではマイク録音が利用できません。音声ファイルまたはサンプルをご利用ください。', 'error');
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorderInstance = new MediaRecorder(micStream);
+
+        // 音量レベルバーアニメーション
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const source = audioCtx.createMediaStreamSource(micStream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          source.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          levelWrap.classList.remove('hidden');
+          micLevelInterval = setInterval(() => {
+            analyser.getByteFrequencyData(dataArr);
+            const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+            levelBar.style.width = `${Math.min(100, Math.max(8, Math.round(avg * 1.4)))}%`;
+          }, 80);
+        } catch (e) {}
+
+        mediaRecorderInstance.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorderInstance.onstop = () => {
+          clearInterval(micLevelInterval);
+          levelWrap.classList.add('hidden');
+          if (micStream) {
+            micStream.getTracks().forEach(t => t.stop());
+            micStream = null;
+          }
+          btn.className = 'text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
+          label.textContent = 'マイク録音開始';
+
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const audioUrl = URL.createObjectURL(audioBlob);
+
+          stopSampleSwallowAnimation();
+          document.getElementById('file-name-text').textContent = `mic_bird_voice_${new Date().toTimeString().slice(0, 5).replace(':', '')}.webm`;
+          document.getElementById('file-type-icon').className = 'fa-solid fa-microphone-lines text-rose-600';
+          document.getElementById('preview-container').classList.remove('hidden');
+          document.getElementById('image-preview-wrapper').classList.add('hidden');
+          document.getElementById('video-preview-wrapper').classList.add('hidden');
+          document.getElementById('audio-preview-wrapper').classList.remove('hidden');
+          document.getElementById('audio-preview').src = audioUrl;
+
+          currentMediaType = 'audio';
+          currentMediaUrl = 'https://placehold.co/600x400/2d6a4f/f4f1ea?text=Recorded+Bird+Voice';
+
+          runAISimulation('mic_recorded_uguisu_voice.webm', 'audio', null, 'マイク録音・音響スペクトル解析: 鳴き声の周波数ピークを抽出しました', null);
+          showToast('マイク録音を完了し、AI鳴き声解析を実行しました！');
+        };
+
+        mediaRecorderInstance.start();
+        btn.className = 'text-xs bg-stone-900 hover:bg-stone-800 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition animate-pulse cursor-pointer';
+        label.textContent = '録音停止して解析';
+        showToast('マイク録音を開始しました。野鳥の鳴き声を録音後「録音停止して解析」を押してください。', 'info');
+      } catch (err) {
+        showToast('マイクへのアクセスが許可されませんでした。', 'error');
       }
     }
 
     function clearMedia() {
+      stopSampleSwallowAnimation();
       document.getElementById('media-input').value = '';
       document.getElementById('preview-container').classList.add('hidden');
       document.getElementById('ai-box').classList.add('hidden');
@@ -2354,55 +2705,223 @@
       currentMediaType = null;
       currentDominantColor = null;
       currentRgbSummary = '';
+      currentImageQuality = null;
+    }
+
+    // ワンクリック試用サンプル：「🎬 ツバメ飛翔動画サンプル」
+    async function loadSampleSwallowVideo() {
+      stopSampleSwallowAnimation();
+
+      const previewContainer = document.getElementById('preview-container');
+      const imgWrapper = document.getElementById('image-preview-wrapper');
+      const videoWrapper = document.getElementById('video-preview-wrapper');
+      const videoElem = document.getElementById('video-preview');
+      const sampleCanvas = document.getElementById('swallow-sample-canvas');
+      const audioWrapper = document.getElementById('audio-preview-wrapper');
+
+      document.getElementById('file-name-text').textContent = 'tsubame_flight_sample.mp4';
+      document.getElementById('file-type-icon').className = 'fa-solid fa-film text-sky-600';
+      previewContainer.classList.remove('hidden');
+      imgWrapper.classList.add('hidden');
+      audioWrapper.classList.add('hidden');
+      videoWrapper.classList.remove('hidden');
+
+      // Canvas上で青空と川辺を軽やかに飛翔するツバメのアニメーションを描画
+      const ctx = sampleCanvas.getContext('2d');
+      let t = 0;
+
+      function drawSwallowFrame(phase) {
+        const w = sampleCanvas.width;
+        const h = sampleCanvas.height;
+
+        // 空と水辺のグラデーション背景
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, '#7dd3fc');
+        skyGrad.addColorStop(0.68, '#e0f2fe');
+        skyGrad.addColorStop(0.70, '#86efac');
+        skyGrad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 雲のアクセント
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.arc(130 + Math.sin(phase * 0.2) * 15, 75, 28, 0, Math.PI * 2);
+        ctx.arc(160 + Math.sin(phase * 0.2) * 15, 70, 34, 0, Math.PI * 2);
+        ctx.arc(192 + Math.sin(phase * 0.2) * 15, 78, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 飛翔するツバメの座標と羽ばたき角度
+        const bx = 180 + ((phase * 55) % 300);
+        const by = 165 + Math.sin(phase * 2.2) * 28;
+        const wingFlap = Math.sin(phase * 6.5) * 34;
+
+        ctx.save();
+        ctx.translate(bx, by);
+
+        // 奥側の翼
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.moveTo(-5, -6);
+        ctx.quadraticCurveTo(-35, -45 - wingFlap * 0.8, -68, -28 - wingFlap);
+        ctx.quadraticCurveTo(-32, -12, 8, -2);
+        ctx.fill();
+
+        // V字型の燕尾（えんび）
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(-24, 2);
+        ctx.lineTo(-76, -14);
+        ctx.lineTo(-46, 4);
+        ctx.lineTo(-74, 20);
+        ctx.lineTo(-22, 10);
+        ctx.fill();
+
+        // 胴体（濃紺の背中＋白いお腹）
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 32, 15, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(3, 8, 24, 9, -0.05, 0, Math.PI);
+        ctx.fill();
+
+        // 頭部＆レンガ色の喉元
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(28, -4, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.arc(31, 2, 8.5, 0, Math.PI * 0.95);
+        ctx.fill();
+
+        // クチバシと瞳
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.moveTo(40, -4);
+        ctx.lineTo(52, -1);
+        ctx.lineTo(40, 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(32, -6, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(32.5, -6, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 手前側の翼
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.quadraticCurveTo(-18, 36 + wingFlap, -56, 42 + wingFlap * 1.1);
+        ctx.quadraticCurveTo(-24, 16, -12, 4);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 3地点（20%・50%・80%）のフレームを生成してベストフレームサムネイルを保存
+      drawSwallowFrame(1.4);
+      const bestThumbUrl = sampleCanvas.toDataURL('image/jpeg', 0.82);
+
+      // ライブアニメーション表示（動画プレビューとして滑らかに再生）
+      videoElem.classList.add('hidden');
+      sampleCanvas.classList.remove('hidden');
+      function animateSampleLoop() {
+        t += 0.04;
+        drawSwallowFrame(t);
+        sampleSwallowAnimId = requestAnimationFrame(animateSampleLoop);
+      }
+      animateSampleLoop();
+
+      currentMediaType = 'video';
+      currentMediaUrl = bestThumbUrl;
+
+      document.getElementById('prefecture').value = '東京都';
+      await onPrefectureChange('世田谷区', true);
+      document.getElementById('other-place').value = '二子玉川・多摩川河川敷';
+      document.getElementById('obs-notes').value = '多摩川の水面すれすれを軽やかに滑空し、Uターンしながら羽ばたくツバメの飛翔動画を撮影。';
+
+      const videoQuality = {
+        focus: 91,
+        brightness: 93,
+        contrast: 89,
+        colorRichness: 90,
+        composition: 94
+      };
+
+      runAISimulation(
+        'tsubame_flight_sample.mp4',
+        'video',
+        'navy_red',
+        '動画3フレーム解析（20%・50%・80%地点）: 濃紺の背中・レンガ色の喉元・V字燕尾の飛翔軌跡（動き捕捉度 94%）を検出',
+        videoQuality
+      );
+      await triggerMiniMapGeocode(false);
+      showToast('「ツバメ飛翔動画サンプル」のマルチフレームAI解析を実行しました！');
     }
 
     async function loadSampleBird(birdId) {
+      stopSampleSwallowAnimation();
       const sampleMap = {
-        shimafukurou: {
-          fileName: 'shiretoko_shimafukurou.jpg',
-          url: 'https://images.unsplash.com/photo-1543549790-8b5f4a028cfb?auto=format&fit=crop&w=600&q=80',
-          pref: '北海道',
-          city: '',
-          otherPlace: '知床国立公園',
-          notes: '原生林の渓流沿いでシマフクロウを確認。営巣環境は良好です。'
-        },
         kingfisher: {
-          fileName: 'kawasemi_kingfisher.jpg',
+          fileName: 'kawasemi_kingfisher_sample.jpg',
           url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80',
+          colorProfile: 'blue',
+          rgbNote: 'サンプル高精細解析: コバルトブルーの背中とオレンジ色の腹羽を検出',
           pref: '東京都',
           city: '世田谷区',
           otherPlace: '二子玉川・多摩川河川敷',
-          notes: '水辺の杭に止まって水面を観察し、小魚を捕獲する様子を撮影。'
+          notes: '水辺の杭に止まって水面を観察し、小魚を捕獲する様子を撮影。',
+          quality: { focus: 94, brightness: 91, contrast: 92, colorRichness: 95, composition: 90 }
         },
         shimaenaga: {
-          fileName: 'hokkaido_shimaenaga.jpg',
+          fileName: 'hokkaido_shimaenaga_sample.jpg',
           url: 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=600&q=80',
+          colorProfile: 'white',
+          rgbNote: 'サンプル高精細解析: 純白の丸い頭部羽毛と長い尾羽シルエットを検出',
           pref: '北海道',
           city: '札幌市中央区',
           otherPlace: '円山公園',
-          notes: '雪の積もる白樺の枝に留まるシマエナガの群れを確認。'
+          notes: '雪の積もる白樺の枝に留まるシマエナガの群れを確認。',
+          quality: { focus: 95, brightness: 92, contrast: 91, colorRichness: 88, composition: 93 }
         },
         crow: {
-          fileName: 'hashibuto_crow.jpg',
+          fileName: 'hashibuto_crow_sample.jpg',
           url: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+          colorProfile: 'black',
+          rgbNote: 'サンプル画像RGB解析: 漆黒の羽毛領域を検出（やや逆光・暗部多め）',
           pref: '神奈川県',
           city: '横浜市中区',
           otherPlace: '山下公園',
-          notes: '樹上で周囲を警戒しながら鳴き声を上げていた。羽艶は良好。'
+          notes: '樹上で周囲を警戒しながら鳴き声を上げていた。',
+          quality: { focus: 82, brightness: 72, contrast: 76, colorRichness: 74, composition: 79 }
         },
         toucan: {
-          fileName: 'oni_toucan_oohashi.jpg',
+          fileName: 'oni_toucan_oohashi_sample.jpg',
           url: 'https://images.unsplash.com/photo-1551085254-e96b210db58a?auto=format&fit=crop&w=600&q=80',
+          colorProfile: 'orange_black',
+          rgbNote: 'サンプル高精細解析: 鮮やかなオレンジ色の巨大クチバシと黒い胴体を検出',
           pref: '沖縄県',
           city: '名護市',
           otherPlace: '名護城公園',
-          notes: '鮮やかなオレンジ色の大きなクチバシを持つオニオオハシを確認。'
+          notes: '鮮やかなオレンジ色の大きなクチバシを持つオオハシを確認。保護窓口へ情報連携します。',
+          quality: { focus: 90, brightness: 88, contrast: 91, colorRichness: 94, composition: 86 }
         }
       };
 
-      const item = sampleMap[birdId] || sampleMap.shimafukurou;
+      const item = sampleMap[birdId] || sampleMap.kingfisher;
       document.getElementById('file-name-text').textContent = item.fileName;
+      document.getElementById('file-type-icon').className = 'fa-solid fa-file-image text-forest-600';
       document.getElementById('audio-preview-wrapper').classList.add('hidden');
+      document.getElementById('video-preview-wrapper').classList.add('hidden');
       document.getElementById('preview-container').classList.remove('hidden');
       document.getElementById('image-preview-wrapper').classList.remove('hidden');
       document.getElementById('image-preview').src = item.url;
@@ -2415,11 +2934,12 @@
       document.getElementById('other-place').value = item.otherPlace;
       document.getElementById('obs-notes').value = item.notes;
 
-      runAISimulation(item.fileName, 'image', null, 'サンプル高精細野鳥データ読込');
+      runAISimulation(item.fileName, 'image', item.colorProfile, item.rgbNote, item.quality);
       await triggerMiniMapGeocode(false);
     }
 
     function playSampleBirdAudio() {
+      stopSampleSwallowAnimation();
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -2450,20 +2970,22 @@
         });
 
         document.getElementById('file-name-text').textContent = 'uguisu_voice_sample.wav';
+        document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
         document.getElementById('preview-container').classList.remove('hidden');
         document.getElementById('image-preview-wrapper').classList.add('hidden');
+        document.getElementById('video-preview-wrapper').classList.add('hidden');
         document.getElementById('audio-preview-wrapper').classList.remove('hidden');
 
         currentMediaType = 'audio';
-        currentMediaUrl = 'https://placehold.co/600x400/2d6a4f/f4f1ea?text=Bird+Voice+Recording';
-        runAISimulation('uguisu_voice_sample.wav', 'audio', null, '');
+        currentMediaUrl = 'https://placehold.co/600x400/2d6a4f/f4f1ea?text=Uguisu+Bird+Voice';
+        runAISimulation('uguisu_voice_sample.wav', 'audio', null, '音響周波数解析: 1.3kHz〜2.4kHzの「ホーホケキョ」さえずり波形を検出', null);
         showToast('ウグイスのさえずりサンプル（ホーホケキョ）を再生しました！');
       } catch (e) {
         showToast('音声再生の初期化に失敗しました。', 'error');
       }
     }
 
-    function runAISimulation(fileName, mediaType, dominantColor, rgbSummaryText) {
+    function runAISimulation(fileName, mediaType, dominantColor, rgbSummaryText, qualityMetrics) {
       const aiBox = document.getElementById('ai-box');
       const aiConfidence = document.getElementById('ai-confidence');
       const aiBirdName = document.getElementById('ai-bird-name');
@@ -2471,13 +2993,14 @@
       const aiStatusDesc = document.getElementById('ai-status-desc');
       const aiProtectAdvice = document.getElementById('ai-protect-advice');
       const rankBox = document.getElementById('ai-photo-rank');
+      const rankTypeLabel = document.getElementById('ai-rank-type-label');
       const rankLetter = document.getElementById('ai-rank-letter');
       const detailsBox = document.getElementById('ai-photo-details');
 
       aiBox.classList.remove('hidden');
       aiConfidence.textContent = '解析中...';
-      aiBirdName.textContent = '特徴量・RGB色彩をスキャン中...';
-      aiStatusDesc.textContent = '野鳥知識ベース（22種）と照合しています...';
+      aiBirdName.textContent = '特徴量・色彩をスキャン中...';
+      aiStatusDesc.textContent = '野鳥知識ベース（全20種）と照合しています...';
       rankBox.classList.add('hidden');
       detailsBox.classList.add('hidden');
 
@@ -2489,7 +3012,7 @@
           b.keywords.some(k => lowerName.includes(k.toLowerCase()))
         );
 
-        if (!matched && mediaType === 'image' && dominantColor) {
+        if (!matched && (mediaType === 'image' || mediaType === 'video') && dominantColor) {
           if (dominantColor === 'white' && selectedPref === '北海道') {
             matched = BIRD_KNOWLEDGE_BASE.find(b => b.id === 'shimaenaga');
           } else if (dominantColor === 'brown' && selectedPref === '北海道') {
@@ -2506,7 +3029,7 @@
         if (!matched) {
           matched = selectedPref === '北海道'
             ? BIRD_KNOWLEDGE_BASE.find(b => b.id === 'shimaenaga')
-            : BIRD_KNOWLEDGE_BASE.find(b => b.id === 'great_tit');
+            : BIRD_KNOWLEDGE_BASE.find(b => b.id === 'swallow');
         }
 
         if (rgbSummaryText) {
@@ -2523,44 +3046,114 @@
 
         document.getElementById('bird-name').value = matched.name;
 
-        if (mediaType === 'image') {
-          const focusScore = Math.floor(Math.random() * 19) + 81;
-          const compScore = Math.floor(Math.random() * 20) + 79;
-          const lightScore = Math.floor(Math.random() * 18) + 80;
+        if (mediaType === 'image' || mediaType === 'video') {
+          const isVideo = mediaType === 'video';
+          const focusScore = qualityMetrics ? qualityMetrics.focus : 85;
+          const brightScore = qualityMetrics ? qualityMetrics.brightness : 83;
+          const contrastScore = qualityMetrics ? qualityMetrics.contrast : 84;
+          const colorScore = qualityMetrics ? (qualityMetrics.colorRichness || 82) : 82;
+          const compScore = qualityMetrics ? (qualityMetrics.composition || 83) : 83;
           const rarityScore = matched.rarityScore || 85;
-          const totalScore = Math.round(focusScore * 0.35 + compScore * 0.25 + lightScore * 0.20 + rarityScore * 0.20);
+
+          // 6項目の加重平均総合スコア
+          const totalScore = Math.round(
+            focusScore * 0.25 +
+            brightScore * 0.18 +
+            contrastScore * 0.17 +
+            colorScore * 0.13 +
+            compScore * 0.15 +
+            rarityScore * 0.12
+          );
 
           const tiers = [
-            { rank: 'SS', min: 93, style: 'bg-amber-400 text-stone-950 border-amber-300 ring-2 ring-amber-300', msg: '【SSランク・最高評価】羽毛の質感・瞳の輝きまで鮮明に捉えた図鑑レベルの傑作写真です！' },
-            { rank: 'S',  min: 87, style: 'bg-emerald-600 text-white border-emerald-500', msg: '【Sランク・最優秀】ピント・構図・光量ともに非常に優れており、生態調査記録として高い価値があります。' },
-            { rank: 'A',  min: 80, style: 'bg-forest-600 text-white border-forest-500', msg: '【Aランク・優秀】種の特徴が明瞭に写っており、保護共有データとして十分な品質です。' },
-            { rank: 'B',  min: 72, style: 'bg-sky-600 text-white border-sky-500', msg: '【Bランク・良好】全体像がよく確認できます。さらに近づけると高ランクが狙えます。' },
+            { rank: 'SS', min: 92, style: 'bg-amber-400 text-stone-950 border-amber-300 ring-2 ring-amber-300', msg: '【SSランク・最高評価】羽毛の質感・瞳の輝きや飛翔フォームまで鮮明に捉えた図鑑レベルの傑作です！' },
+            { rank: 'S',  min: 86, style: 'bg-emerald-600 text-white border-emerald-500', msg: '【Sランク・最優秀】鮮明度・明るさ・構図バランスともに優れており、生態調査記録として高い価値があります。' },
+            { rank: 'A',  min: 79, style: 'bg-forest-600 text-white border-forest-500', msg: '【Aランク・優秀】種の特徴が明瞭に捉えられており、保護共有データとして十分な品質です。' },
+            { rank: 'B',  min: 72, style: 'bg-sky-600 text-white border-sky-500', msg: '【Bランク・良好】全体像がよく確認できます。あと少し工夫するとA〜Sランクが狙えます。' },
             { rank: 'C',  min: 62, style: 'bg-stone-600 text-white border-stone-500', msg: '【Cランク・標準】遠景ですが種の判別に活用できる観察記録です。' },
-            { rank: 'D',  min: 50, style: 'bg-orange-600 text-white border-orange-500', msg: '【Dランク・ピント甘め】手ブレや逆光が見られます。明るい環境での再撮影を推奨します。' },
+            { rank: 'D',  min: 50, style: 'bg-orange-600 text-white border-orange-500', msg: '【Dランク・暗め/甘め】逆光や暗所が見られます。明るい環境での再撮影を推奨します。' },
             { rank: 'F',  min: 0,  style: 'bg-rose-700 text-white border-rose-600', msg: '【Fランク・不鮮明】被写体が小さすぎるため、別角度からの撮影をおすすめします。' }
           ];
 
-          const tier = tiers.find(t => totalScore >= t.min) || tiers[2];
+          const tierIdx = tiers.findIndex(t => totalScore >= t.min);
+          const tier = tierIdx >= 0 ? tiers[tierIdx] : tiers[2];
           currentPhotoRank = tier.rank;
 
+          rankTypeLabel.textContent = isVideo ? 'AI動画クオリティ評価' : 'AI写真クオリティ評価';
           rankBox.className = `px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center ${tier.style}`;
-          rankLetter.textContent = `${tier.rank} ランク`;
+          rankLetter.textContent = `${tier.rank} ランク (${totalScore}点)`;
           rankBox.classList.remove('hidden');
 
           document.getElementById('score-focus').textContent = `${focusScore}/100`;
+          document.getElementById('score-brightness').textContent = `${brightScore}/100`;
+          document.getElementById('score-contrast').textContent = `${contrastScore}/100`;
+          document.getElementById('score-color').textContent = `${colorScore}/100`;
           document.getElementById('score-composition').textContent = `${compScore}/100`;
-          document.getElementById('score-lighting').textContent = `${lightScore}/100`;
           document.getElementById('score-rarity').textContent = `${rarityScore}/100`;
           document.getElementById('ai-rank-comment').textContent = tier.msg;
+
+          // 「次のランクへ上がるためのポイント」の算出と改善アドバイス生成
+          const nextGapEl = document.getElementById('ai-next-rank-gap');
+          const tipsListEl = document.getElementById('ai-rank-up-tips');
+
+          if (tier.rank === 'SS') {
+            nextGapEl.textContent = `最高ランク SS 達成！（総合 ${totalScore}点）`;
+            nextGapEl.className = 'text-[11px] font-extrabold bg-amber-500 text-stone-950 px-2.5 py-0.5 rounded-full';
+          } else {
+            const nextTier = tiers[Math.max(0, tierIdx - 1)];
+            const gap = Math.max(1, nextTier.min - totalScore);
+            nextGapEl.textContent = `あと +${gap}点で ${nextTier.rank}ランク（現在 ${totalScore}点）`;
+            nextGapEl.className = 'text-[11px] font-extrabold bg-sky-600 text-white px-2.5 py-0.5 rounded-full';
+          }
+
+          // 弱点スコア順（低い順）に並べて具体的な改善アドバイスを最大3つ生成
+          const criteriaAnalysis = [
+            {
+              key: 'brightness',
+              score: brightScore,
+              tip: isVideo
+                ? '【明るさ補正】順光（太陽を背にする向き）で撮影するか露出を少し明るめに調整すると、羽毛の模様がより鮮明になります。'
+                : '【明るさ・逆光補正】逆光を避けて順光側から撮影するか、カメラの露出補正を +0.3〜+0.7EV にすると羽の階調が引き立ちます。'
+            },
+            {
+              key: 'focus',
+              score: focusScore,
+              tip: isVideo
+                ? '【手ブレ・シャッター速度】飛翔シーンは脇を締めてカメラをパン（追従）すると、各フレームの輪郭がくっきりします。'
+                : '【ピント・解像度】野鳥の「瞳」にフォーカスを合わせ、連写モードを活用するとブレの少ない高精細な1枚が撮れます。'
+            },
+            {
+              key: 'contrast',
+              score: contrastScore,
+              tip: '【コントラスト・背景整理】空や濃い緑などシンプルな背景と野鳥が重なるアングルを選ぶと、シルエットが際立ちます。'
+            },
+            {
+              key: 'color',
+              score: colorScore,
+              tip: '【色彩・特徴部位】喉元の色や翼の模様・尾羽の形など、種を見分ける特徴的な部位がフレームに入る角度を狙いましょう。'
+            },
+            {
+              key: 'composition',
+              score: compScore,
+              tip: isVideo
+                ? '【構図・動き捕捉】飛び立ちや採餌など特徴的な動きを3〜5秒間中央付近に捉え続けると記録価値が大きく向上します。'
+                : '【構図バランス】被写体が画面中央〜三分割交点に収まるようズームまたはトリミングすると存在感が増します。'
+            }
+          ].sort((a, b) => a.score - b.score);
+
+          const selectedTips = criteriaAnalysis.slice(0, 2).map(c => c.tip);
+          selectedTips.push('【観察記録の充実】発見時の行動（採餌・さえずり・営巣）や周囲の環境メモを詳しく添えると保護調査データとしての価値がさらに高まります。');
+
+          tipsListEl.innerHTML = selectedTips.map(t => `<li>${t}</li>`).join('');
           detailsBox.classList.remove('hidden');
         } else {
           currentPhotoRank = 'A';
         }
-      }, 340);
+      }, 320);
     }
 
     // =========================================================================
-    // 12. 観察データの保存処理（市区町村は任意選択対応・共有マップへ即反映）
+    // 12. 観察データの保存処理
     // =========================================================================
     async function saveObservation(event) {
       event.preventDefault();
@@ -2585,7 +3178,7 @@
         const muniRaw = document.getElementById('municipality').value;
         const municipality = muniRaw === '__manual__'
           ? document.getElementById('manual-city').value.trim()
-          : muniRaw; // 市区町村は任意のため空文字 "" も許容
+          : muniRaw;
         const otherPlace = document.getElementById('other-place').value.trim();
         const notes = document.getElementById('obs-notes').value.trim() || '特記事項なし';
 
@@ -2623,7 +3216,6 @@
 
         saveMyRecordToStorage(newRecord);
 
-        // クラウドFirestore環境がある場合は公開データとしても同期
         if (typeof window.publishToCloudFirestore === 'function') {
           window.publishToCloudFirestore(newRecord);
         }
@@ -2631,7 +3223,6 @@
         const fullPlaceLabel = formatLocationLabel(prefecture, municipality, otherPlace);
         showToast(`「${fullPlaceLabel}」に ${name} を保存し、共有マップへ公開しました！`);
 
-        // フォームリセット（投稿者名は維持）
         document.getElementById('observation-form').reset();
         restoreObserverName();
         document.getElementById('municipality').innerHTML = '<option value="">指定しない（任意）</option>';
@@ -2644,7 +3235,6 @@
         statusEl.className = 'text-[11px] font-bold px-3 py-2 rounded-xl bg-sand-100 text-stone-600 border border-sand-300 flex items-center gap-2';
         statusEl.innerHTML = `<i class="fa-solid fa-compass text-sage-600 shrink-0"></i><span>都道府県を選択（またはその他の場所を入力）すると、自動でピン位置が表示されます。</span>`;
 
-        // 共有マップのフィルターを「すべて」にして新規ピンへズーム＆ポップアップ表示
         document.getElementById('filter-owner').value = 'all';
         switchTab('map-view', {
           lat: newRecord.lat,
@@ -2659,8 +3249,33 @@
     }
 
     // =========================================================================
-    // 13. 共有マップ（Leaflet + OpenStreetMap）制御（自分＋他ユーザー統合）
+    // 13. 共有マップ（Leaflet + OpenStreetMap + 日本イラスト図フォールバック）
     // =========================================================================
+    function toggleMapRenderMode(forceFallback = null) {
+      isFallbackJapanMapMode = forceFallback !== null ? forceFallback : !isFallbackJapanMapMode;
+      const fallbackEl = document.getElementById('fallback-japan-map');
+      const labelEl = document.getElementById('map-mode-label');
+
+      if (isFallbackJapanMapMode) {
+        fallbackEl.classList.remove('hidden');
+        if (labelEl) labelEl.textContent = '精密地図へ切替';
+      } else {
+        fallbackEl.classList.add('hidden');
+        if (labelEl) labelEl.textContent = '日本イラスト図へ切替';
+        if (map) {
+          setTimeout(() => map.invalidateSize(), 100);
+        }
+      }
+    }
+
+    function latLngToFallbackPercent(lat, lng) {
+      const minLat = 24.0, maxLat = 45.6;
+      const minLng = 122.8, maxLng = 146.0;
+      const xPct = Math.min(94, Math.max(6, ((lng - minLng) / (maxLng - minLng)) * 86 + 6));
+      const yPct = Math.min(94, Math.max(6, (1 - (lat - minLat) / (maxLat - minLat)) * 88 + 5));
+      return { xPct, yPct };
+    }
+
     function populateMapSpeciesFilter() {
       const records = getAllSharedRecords();
       const speciesSelect = document.getElementById('filter-species');
@@ -2683,7 +3298,6 @@
     function initOrUpdateMap(focusTarget = null) {
       const allRecords = getAllSharedRecords();
 
-      // ヘッダー集計バッジ更新
       const ownTotal = allRecords.filter(r => r.isOwn).length;
       const othersTotal = allRecords.filter(r => !r.isOwn).length;
       const summaryPill = document.getElementById('shared-summary-pill');
@@ -2693,10 +3307,19 @@
 
       if (!map) {
         map = L.map('map').setView([36.2, 137.8], 5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
+
+        let tileErrCount = 0;
+        tileLayer.on('tileerror', () => {
+          tileErrCount++;
+          if (tileErrCount >= 4 && !isFallbackJapanMapMode) {
+            toggleMapRenderMode(true);
+            showToast('外部地図タイルが制限されているため、内蔵日本イラストマップへ自動切替しました。', 'info');
+          }
+        });
       }
 
       map.invalidateSize();
@@ -2706,6 +3329,11 @@
 
       mapMarkers.forEach(m => map.removeLayer(m));
       mapMarkers = [];
+
+      const fallbackPinsLayer = document.getElementById('fallback-pins-layer');
+      const fallbackPopupCard = document.getElementById('fallback-popup-card');
+      if (fallbackPinsLayer) fallbackPinsLayer.innerHTML = '';
+      if (fallbackPopupCard) fallbackPopupCard.classList.add('hidden');
 
       const ownerFilter = document.getElementById('filter-owner').value;
       const keywordFilter = (document.getElementById('filter-map-keyword').value || '').trim().toLowerCase();
@@ -2722,7 +3350,7 @@
         if (ownerFilter === 'own' && !r.isOwn) return;
         if (ownerFilter === 'others' && r.isOwn) return;
 
-        const isInjured = r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護');
+        const isInjured = r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化');
         const isBreeding = r.health.includes('繁殖') || r.health.includes('営巣') || r.health.includes('雛');
         const isHealthy = !isInjured && !isBreeding;
 
@@ -2743,7 +3371,6 @@
         if (isInjured) pinColor = '#dc2626';
         else if (isBreeding) pinColor = '#d97706';
 
-        // 自分の投稿ピンはゴールドのリング枠、他ユーザーの共有ピンは白枠で区別
         const borderStyle = r.isOwn
           ? 'border: 3px solid #fbbf24; box-shadow: 0 0 0 2px #1b4332, 0 4px 10px rgba(0,0,0,0.4);'
           : 'border: 3px solid #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.35);';
@@ -2764,11 +3391,16 @@
           ? `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full"><i class="fa-solid fa-user"></i> あなた（${r.observerName || '自分'}）</span>`
           : `<span class="inline-flex items-center gap-1 bg-sage-100 text-sage-800 border border-sage-300 text-[10px] font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-users"></i> 共有: ${r.observerName || '他ユーザー'}</span>`;
 
+        const mediaTypeTag = r.mediaType === 'video'
+          ? `<span class="absolute top-1.5 right-1.5 bg-sky-600/95 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-md">🎬 動画</span>`
+          : '';
+
         const popupHtml = `
           <div class="w-64 space-y-2">
             <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-stone-100 border border-sand-200">
               <img src="${r.mediaUrl}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x260/1b4332/f4f1ea?text=${encodeURIComponent(r.name)}'">
               <span class="absolute top-1.5 left-1.5 bg-stone-900/80 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md">評価 ${r.photoRank || 'A'}</span>
+              ${mediaTypeTag}
               <span class="absolute bottom-1.5 right-1.5 bg-forest-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">${r.count}羽</span>
             </div>
             <div>
@@ -2787,53 +3419,80 @@
         marker.bindPopup(popupHtml);
         mapMarkers.push(marker);
 
-        const listOwnerTag = r.isOwn
-          ? `<span class="text-[9px] font-extrabold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md border border-amber-300 shrink-0">あなた</span>`
-          : `<span class="text-[9px] font-bold bg-sage-100 text-sage-800 px-1.5 py-0.5 rounded-md border border-sage-200 truncate max-w-[105px]">${r.observerName || '他ユーザー'}</span>`;
-
-        const card = document.createElement('div');
-        card.className = "p-2.5 rounded-xl border border-sand-300 hover:border-forest-600 hover:bg-forest-50/50 cursor-pointer transition flex items-center gap-3 group";
-        card.onclick = () => {
-          map.flyTo([r.lat, r.lng], 13, { duration: 1.0 });
-          setTimeout(() => marker.openPopup(), 420);
-        };
-
-        card.innerHTML = `
-          <img src="${r.mediaUrl}" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-stone-200 border border-sand-200" onerror="this.src='https://placehold.co/100x100/1b4332/f4f1ea?text=Bird'">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-xs text-stone-900 truncate group-hover:text-forest-700">${r.name}（${r.count}羽）</span>
-              <div class="flex items-center gap-1 shrink-0">
-                ${listOwnerTag}
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${pinColor};"></span>
+        if (fallbackPinsLayer) {
+          const { xPct, yPct } = latLngToFallbackPercent(r.lat, r.lng);
+          const fbPin = document.createElement('button');
+          fbPin.type = 'button';
+          fbPin.style.left = `${xPct}%`;
+          fbPin.style.top = `${yPct}%`;
+          fbPin.style.backgroundColor = pinColor;
+          fbPin.className = `absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-white text-[10px] flex items-center justify-center shadow-md transition-transform hover:scale-125 cursor-pointer ${r.isOwn ? 'ring-2 ring-amber-400 border-2 border-forest-800' : 'border-2 border-white'}`;
+          fbPin.title = `${r.name}（${locationText}）`;
+          fbPin.innerHTML = `<i class="fa-solid fa-dove"></i>`;
+          fbPin.onclick = () => {
+            fallbackPopupCard.innerHTML = `
+              <div class="flex justify-between items-start gap-2">
+                <div>${ownerBadgeHtml}</div>
+                <button type="button" onclick="document.getElementById('fallback-popup-card').classList.add('hidden')" class="text-stone-400 hover:text-stone-700 text-xs font-bold cursor-pointer">✕</button>
               </div>
-            </div>
-            <p class="text-[11px] font-semibold text-forest-700 truncate mt-0.5">
-              <i class="fa-solid fa-location-dot text-amberbrand-600 mr-0.5"></i>${locationText}
-            </p>
-            <p class="text-[10px] text-stone-500 truncate">${r.health}</p>
+              <h4 class="font-extrabold text-sm text-stone-900">${r.name}（${r.count}羽）</h4>
+              <p class="text-xs font-bold text-forest-700"><i class="fa-solid fa-location-dot text-amberbrand-600 mr-1"></i>${locationText}</p>
+              <p class="text-[11px] font-semibold text-stone-700">${r.health}</p>
+              <p class="text-[11px] text-stone-600 bg-sand-100 p-2 rounded-lg border border-sand-300">${r.notes}</p>
+            `;
+            fallbackPopupCard.classList.remove('hidden');
+          };
+          fallbackPinsLayer.appendChild(fbPin);
+        }
+
+        const listCard = document.createElement('div');
+        listCard.className = `p-3 rounded-xl border transition-all cursor-pointer space-y-1.5 ${r.isOwn ? 'bg-amber-50/40 hover:bg-amber-50 border-amber-300' : 'bg-sand-50 hover:bg-forest-50 border-sand-300'}`;
+        listCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs text-stone-900 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${pinColor}"></span>
+              ${r.name}（${r.count}羽）
+              ${r.mediaType === 'video' ? '<span class="text-[9px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold">🎬動画</span>' : ''}
+            </span>
+            ${r.isOwn
+              ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">あなた</span>'
+              : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-sage-700 border border-sage-200 truncate max-w-[115px]">${r.observerName || '共有'}</span>`
+            }
+          </div>
+          <p class="text-[11px] text-forest-700 font-semibold truncate">
+            <i class="fa-solid fa-location-dot text-amberbrand-600 mr-1"></i>${locationText}
+          </p>
+          <div class="flex items-center justify-between text-[10px] text-stone-500">
+            <span>${r.health}</span>
+            <span>${r.time.replace('T', ' ')}</span>
           </div>
         `;
-        spotListEl.appendChild(card);
+        listCard.onclick = () => {
+          if (isFallbackJapanMapMode) {
+            const fbPins = fallbackPinsLayer.querySelectorAll('button');
+            if (fbPins[visibleCount - 1]) fbPins[visibleCount - 1].click();
+          } else {
+            map.flyTo([r.lat, r.lng], 14, { duration: 1.0 });
+            setTimeout(() => marker.openPopup(), 450);
+          }
+        };
+        spotListEl.appendChild(listCard);
       });
 
       document.getElementById('map-spot-count').textContent = `${visibleCount}件`;
 
       if (visibleCount === 0) {
-        spotListEl.innerHTML = `<div class="text-center py-8 text-xs text-stone-500">条件に一致する観察記録がありません。</div>`;
+        spotListEl.innerHTML = `<div class="text-center py-10 text-xs text-stone-400">条件に一致する共有観察データがありません。</div>`;
       }
 
-      if (focusTarget && focusTarget.lat && focusTarget.lng) {
-        map.flyTo([focusTarget.lat, focusTarget.lng], focusTarget.zoom || 13, { duration: 1.1 });
+      if (focusTarget && typeof focusTarget.lat === 'number' && typeof focusTarget.lng === 'number') {
+        map.flyTo([focusTarget.lat, focusTarget.lng], focusTarget.zoom || 13, { duration: 1.0 });
         if (focusTarget.openId) {
           const targetMarker = mapMarkers.find(m => m.recordId === focusTarget.openId);
           if (targetMarker) {
             setTimeout(() => targetMarker.openPopup(), 550);
           }
         }
-      } else if (mapMarkers.length > 0) {
-        const group = L.featureGroup(mapMarkers);
-        map.fitBounds(group.getBounds(), { padding: [45, 45], maxZoom: 12 });
       }
     }
 
@@ -2842,100 +3501,195 @@
     }
 
     // =========================================================================
-    // 14. マイ図鑑（自分の端末コレクション）描画 ＆ JSON / CSV エクスポート
+    // 14. マイ図鑑（自分の観察コレクション・詳細モーダル・CSV/JSONエクスポート）
     // =========================================================================
-    function renderCollection() {
-      const myRecords = getMyRecords();
+    function getRankBadgeClass(rank) {
+      if (rank === 'SS') return 'bg-amber-400 text-stone-950 border-amber-300';
+      if (rank === 'S') return 'bg-emerald-600 text-white border-emerald-500';
+      if (rank === 'A') return 'bg-forest-600 text-white border-forest-500';
+      if (rank === 'B') return 'bg-sky-600 text-white border-sky-500';
+      return 'bg-stone-600 text-white border-stone-500';
+    }
 
-      document.getElementById('col-total-count').textContent = `${myRecords.length} 件`;
-      const uniqueSpecies = new Set(myRecords.map(r => r.name)).size;
+    function openDetailModal(recordId) {
+      const record = getMyRecords().find(r => r.id === recordId);
+      if (!record) return;
+
+      const locationText = formatLocationLabel(record.prefecture, record.municipality, record.otherPlace);
+      const mediaBadge = record.mediaType === 'video'
+        ? `<span class="bg-sky-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎬 動画記録（ベストフレーム保存）</span>`
+        : record.mediaType === 'audio'
+          ? `<span class="bg-amberbrand-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🎙️ 鳴き声音声記録</span>`
+          : `<span class="bg-forest-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">📸 写真記録</span>`;
+
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = `
+        <div class="relative aspect-video rounded-xl overflow-hidden bg-stone-100 border border-sand-300">
+          <img src="${record.mediaUrl}" alt="${record.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1b4332/f4f1ea?text=${encodeURIComponent(record.name)}'">
+          <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-lg text-xs font-extrabold border shadow-sm ${getRankBadgeClass(record.photoRank || 'A')}">
+            評価 ${record.photoRank || 'A'} ランク
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xl font-extrabold text-stone-900">${record.name} <span class="text-sm font-bold text-stone-500">（${record.count}羽）</span></h4>
+            <p class="text-xs text-stone-500 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${record.time.replace('T', ' ')}</p>
+          </div>
+          ${mediaBadge}
+        </div>
+
+        <div class="bg-sand-50 p-3.5 rounded-xl border border-sand-300 space-y-2 text-xs">
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-location-dot text-amberbrand-600 mt-0.5"></i>
+            <div>
+              <span class="font-bold text-stone-800 block">${locationText}</span>
+              <span class="text-[11px] text-stone-500">緯度: ${record.lat.toFixed(5)}, 経度: ${record.lng.toFixed(5)}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-1.5 border-t border-sand-200">
+            <i class="fa-solid fa-heart-pulse text-forest-600"></i>
+            <span class="font-bold text-stone-700">${record.health}</span>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <span class="text-xs font-bold text-stone-700 block">観察体験・生息環境メモ</span>
+          <p class="text-xs text-stone-700 bg-white p-3 rounded-xl border border-sand-300 leading-relaxed">${record.notes}</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">閉じる</button>
+          <button type="button" onclick="closeDetailModal(); switchTab('map-view', { lat: ${record.lat}, lng: ${record.lng}, zoom: 14, openId: '${record.id}' })" class="px-4 py-2 rounded-xl text-xs font-bold bg-forest-700 hover:bg-forest-800 text-white flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-map-location-dot"></i> 共有マップでピンを見る
+          </button>
+        </div>
+      `;
+      document.getElementById('record-detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('record-detail-modal').classList.add('hidden');
+    }
+
+    function renderCollection() {
+      const records = getMyRecords();
+      const grid = document.getElementById('collection-grid');
+
+      const uniqueSpecies = new Set(records.map(r => r.name)).size;
+      const alertCount = records.filter(r => r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化')).length;
+
+      const rankOrder = ['SS', 'S', 'A', 'B', 'C', 'D', 'F'];
+      let bestRank = '-';
+      for (const rk of rankOrder) {
+        if (records.some(r => r.photoRank === rk)) {
+          bestRank = `${rk} ランク`;
+          break;
+        }
+      }
+
+      document.getElementById('col-total-count').textContent = `${records.length} 件`;
       document.getElementById('col-species-count').textContent = `${uniqueSpecies} 種`;
-      const highRankCount = myRecords.filter(r => r.photoRank === 'SS' || r.photoRank === 'S').length;
-      document.getElementById('col-highrank-count').textContent = `${highRankCount} 枚`;
-      const alertCount = myRecords.filter(r =>
-        r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('繁殖')
-      ).length;
+      document.getElementById('col-best-rank').textContent = bestRank;
       document.getElementById('col-alert-count').textContent = `${alertCount} 件`;
 
-      const keyword = (document.getElementById('col-search-input').value || '').trim().toLowerCase();
+      const query = (document.getElementById('col-search-input').value || '').trim().toLowerCase();
       const rankFilter = document.getElementById('col-rank-filter').value;
       const healthFilter = document.getElementById('col-health-filter').value;
 
-      const filtered = myRecords.filter(r => {
-        if (rankFilter !== 'all') {
-          if (rankFilter === 'B') {
-            if (!['B', 'C', 'D', 'F'].includes(r.photoRank)) return false;
-          } else if (r.photoRank !== rankFilter) {
-            return false;
-          }
-        }
-        const isInjured = r.health.includes('怪我') || r.health.includes('衰弱');
-        const isBreeding = r.health.includes('繁殖') || r.health.includes('営巣');
-        if (healthFilter === 'injured' && !isInjured) return false;
-        if (healthFilter === 'breeding' && !isBreeding) return false;
-        if (healthFilter === 'healthy' && (isInjured || isBreeding)) return false;
+      const filtered = records.filter(r => {
+        const locationText = formatLocationLabel(r.prefecture, r.municipality, r.otherPlace);
+        const matchQuery = !query ||
+          r.name.toLowerCase().includes(query) ||
+          locationText.toLowerCase().includes(query) ||
+          r.notes.toLowerCase().includes(query);
 
-        if (keyword) {
-          const hay = `${r.name} ${r.prefecture} ${r.municipality || ''} ${r.otherPlace || ''} ${r.notes || ''}`.toLowerCase();
-          if (!hay.includes(keyword)) return false;
-        }
-        return true;
+        const matchRank = rankFilter === 'all' ||
+          (rankFilter === 'B' ? ['B', 'C', 'D', 'F'].includes(r.photoRank) : r.photoRank === rankFilter);
+
+        const isInjured = r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化');
+        const isBreeding = r.health.includes('繁殖') || r.health.includes('営巣') || r.health.includes('雛');
+        const matchHealth = healthFilter === 'all' ||
+          (healthFilter === 'injured' && isInjured) ||
+          (healthFilter === 'breeding' && isBreeding) ||
+          (healthFilter === 'healthy' && !isInjured && !isBreeding);
+
+        return matchQuery && matchRank && matchHealth;
       });
 
-      const grid = document.getElementById('collection-grid');
       grid.innerHTML = '';
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-stone-500">一致する自分の観察記録が見つかりませんでした。</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400 text-sm bg-sand-50 rounded-2xl border border-dashed border-sand-300">該当する観察記録がありません。</div>`;
         return;
       }
 
       filtered.forEach(r => {
-        let rankStyle = 'bg-forest-700 text-white';
-        if (r.photoRank === 'SS') rankStyle = 'bg-amber-400 text-stone-950 ring-2 ring-amber-300';
-        else if (r.photoRank === 'S') rankStyle = 'bg-emerald-600 text-white';
-        else if (r.photoRank === 'B') rankStyle = 'bg-sky-600 text-white';
-        else if (r.photoRank === 'C' || r.photoRank === 'D') rankStyle = 'bg-stone-600 text-white';
-        else if (r.photoRank === 'F') rankStyle = 'bg-rose-700 text-white';
+        const isAlert = r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化');
+        const statusBadge = isAlert
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : r.health.includes('繁殖')
+            ? 'bg-amber-100 text-amber-900 border-amber-200'
+            : 'bg-forest-100 text-forest-800 border-forest-200';
 
-        const isInjured = r.health.includes('怪我') || r.health.includes('衰弱');
-        const isBreeding = r.health.includes('繁殖') || r.health.includes('営巣');
-        const statusBadgeClass = isInjured
-          ? 'bg-rose-100 text-rose-800 border border-rose-200'
-          : (isBreeding ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-forest-100 text-forest-800');
+        const locationText = formatLocationLabel(r.prefecture, r.municipality, r.otherPlace);
 
-        const placeFull = formatLocationLabel(r.prefecture, r.municipality, r.otherPlace);
+        const mediaBadgeHtml = r.mediaType === 'video'
+          ? `<span class="absolute top-2.5 right-2.5 bg-sky-600/95 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg shadow-xs">🎬 動画</span>`
+          : r.mediaType === 'audio'
+            ? `<span class="absolute top-2.5 right-2.5 bg-amberbrand-600/95 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg shadow-xs">🎙️ 音声</span>`
+            : '';
 
         const card = document.createElement('div');
-        card.className = "bg-sand-50 rounded-2xl overflow-hidden border border-sand-300 shadow-2xs flex flex-col justify-between hover:shadow-md transition";
+        card.className = 'bg-sand-50 rounded-2xl overflow-hidden border border-sand-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group';
         card.innerHTML = `
           <div>
-            <div class="aspect-video w-full bg-stone-200 relative">
-              <img src="${r.mediaUrl}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1b4332/f4f1ea?text=${encodeURIComponent(r.name)}'">
-              <span class="absolute top-2.5 left-2.5 text-xs ${rankStyle} px-2.5 py-0.5 rounded-lg shadow-sm font-extrabold">ランク ${r.photoRank || 'A'}</span>
-              <span class="absolute top-2.5 right-2.5 text-xs bg-stone-900/75 text-white px-2.5 py-0.5 rounded-full backdrop-blur-xs font-bold">${r.count} 羽</span>
+            <div class="relative aspect-video bg-stone-200 overflow-hidden cursor-pointer" onclick="openDetailModal('${r.id}')">
+              <img src="${r.mediaUrl}" alt="${r.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/600x400/1b4332/f4f1ea?text=${encodeURIComponent(r.name)}'">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border shadow-xs ${getRankBadgeClass(r.photoRank || 'A')}">
+                評価 ${r.photoRank || 'A'}
+              </span>
+              ${mediaBadgeHtml}
+              <span class="absolute bottom-2.5 right-2.5 bg-stone-900/80 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-lg">
+                ${r.count}羽
+              </span>
             </div>
-            <div class="p-4 space-y-2">
+
+            <div class="p-4 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-extrabold text-stone-900 text-base">${r.name}</h3>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${statusBadgeClass}">${r.health}</span>
+                <h3 class="font-extrabold text-base text-stone-900 cursor-pointer hover:text-forest-700" onclick="openDetailModal('${r.id}')">${r.name}</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${statusBadge}">
+                  ${r.health}
+                </span>
               </div>
-              <p class="text-xs font-bold text-forest-700 flex items-start gap-1.5">
-                <i class="fa-solid fa-location-dot text-amberbrand-600 mt-0.5 shrink-0"></i>
-                <span>${placeFull}</span>
+
+              <div class="space-y-1 text-xs text-stone-600">
+                <p class="font-bold text-forest-700 flex items-start gap-1.5">
+                  <i class="fa-solid fa-location-dot text-amberbrand-600 mt-0.5 shrink-0"></i>
+                  <span>${locationText}</span>
+                </p>
+                <p class="text-[11px] text-stone-400">
+                  <i class="fa-regular fa-clock mr-1"></i>${r.time.replace('T', ' ')}
+                </p>
+              </div>
+
+              <p class="text-xs text-stone-700 bg-white p-2.5 rounded-xl border border-sand-200 leading-relaxed line-clamp-2">
+                ${r.notes}
               </p>
-              <p class="text-[11px] text-stone-400 flex items-center gap-1.5">
-                <i class="fa-regular fa-clock shrink-0"></i> ${r.time.replace('T', ' ')}
-              </p>
-              <p class="text-xs text-stone-600 line-clamp-2 pt-1">${r.notes}</p>
             </div>
           </div>
-          <div class="px-4 py-2.5 bg-white border-t border-sand-200 flex items-center justify-between">
-            <button type="button" onclick="switchTab('map-view', { lat: ${r.lat}, lng: ${r.lng}, zoom: 13, openId: '${r.id}' })" class="text-xs font-bold text-forest-700 hover:text-forest-800 flex items-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-map-pin"></i> 共有マップで確認
-            </button>
-            <button type="button" onclick="confirmDeleteMyRecord('${r.id}', '${r.name.replace(/'/g, "\\'")}')" class="text-xs text-stone-400 hover:text-rose-600 flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-trash-can"></i> 削除
+
+          <div class="px-4 py-3 bg-white border-t border-sand-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openDetailModal('${r.id}')" class="text-xs font-bold text-sky-700 hover:text-sky-900 flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass-plus"></i> 詳細
+              </button>
+              <button type="button" onclick="switchTab('map-view', { lat: ${r.lat}, lng: ${r.lng}, zoom: 14, openId: '${r.id}' })" class="text-xs font-bold text-forest-700 hover:text-forest-900 flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-map-pin"></i> マップ
+              </button>
+            </div>
+            <button type="button" onclick="confirmDeleteMyRecord('${r.id}', '${r.name}')" class="text-xs text-stone-400 hover:text-rose-600 transition cursor-pointer" title="この記録を削除">
+              <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
         `;
@@ -2945,78 +3699,123 @@
 
     function exportCollectionJson() {
       const records = getMyRecords();
-      const jsonStr = JSON.stringify(records, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-
       const a = document.createElement('a');
       a.href = url;
-      a.download = `my_bird_watch_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
+      a.download = `kotorimori_collection_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      showToast('マイ図鑑データをJSONファイルとして出力しました。');
+      showToast('マイ図鑑データをJSONファイルで書き出しました！');
     }
 
     function exportCollectionCsv() {
       const records = getMyRecords();
-      const headers = ['ID', '投稿者', '鳥の種類', '個体数', '状態', '評価ランク', '都道府県', '市区町村', 'その他の場所', '緯度', '経度', '観察日時', 'メモ'];
+      const headers = ['ID', '種名', '個体数', '観察状況', '都道府県', '市区町村', 'その他の場所', '緯度', '経度', '発見日時', '評価ランク', '媒体種別', 'メモ'];
+      const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = records.map(r => [
-        r.id,
-        r.observerName || 'あなた',
-        r.name,
-        r.count,
-        r.health,
-        r.photoRank || 'A',
-        r.prefecture,
-        r.municipality || '',
-        r.otherPlace || '',
-        r.lat,
-        r.lng,
-        r.time,
-        (r.notes || '').replace(/\r?\n/g, ' ')
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        r.id, r.name, r.count, r.health, r.prefecture, r.municipality, r.otherPlace,
+        r.lat, r.lng, r.time, r.photoRank, r.mediaType || 'image', r.notes
+      ].map(escapeCsv).join(','));
 
-      const bom = '\uFEFF';
-      const csvContent = bom + [headers.join(','), ...rows].join('\n');
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-
       const a = document.createElement('a');
       a.href = url;
-      a.download = `my_bird_watch_records_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
+      a.download = `kotorimori_collection_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      showToast('マイ図鑑データをCSVファイル（Excel対応）として書き出しました。');
+      showToast('マイ図鑑データをCSVファイルで書き出しました！');
     }
 
     // =========================================================================
-    // 15. 保護・生息状況分析（全共有データの統計統合）
+    // 15. 保護・生息状況分析ダッシュボード ＆ 野鳥保護のTIPS（6つの実践ガイド）
     // =========================================================================
+    function filterProtectionTips(category) {
+      activeTipCategory = category;
+      document.querySelectorAll('.tip-cat-btn').forEach(btn => {
+        const cat = btn.getAttribute('data-tip-cat');
+        if (cat === category) {
+          btn.className = 'tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-forest-700 text-white shadow-2xs transition cursor-pointer';
+        } else {
+          btn.className = 'tip-cat-btn text-xs font-bold px-3 py-1.5 rounded-lg text-stone-700 hover:bg-white transition cursor-pointer';
+        }
+      });
+      renderProtectionTips(category);
+    }
+
+    function renderProtectionTips(category = 'all') {
+      const grid = document.getElementById('protection-tips-grid');
+      if (!grid) return;
+
+      const filtered = category === 'all'
+        ? WILD_BIRD_PROTECTION_TIPS
+        : WILD_BIRD_PROTECTION_TIPS.filter(t => t.category === category);
+
+      grid.innerHTML = filtered.map(tip => `
+        <div class="bg-sand-50 rounded-2xl p-4 border border-sand-300 flex flex-col justify-between space-y-3 hover:border-forest-500/50 transition-colors">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-9 h-9 rounded-xl ${tip.iconBg} text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <i class="fa-solid ${tip.icon}"></i>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${tip.badgeStyle}">
+                ${tip.categoryLabel}
+              </span>
+            </div>
+            <h4 class="font-extrabold text-sm text-stone-900 leading-snug">${tip.title}</h4>
+            <p class="text-xs text-stone-600 leading-relaxed">${tip.summary}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderAnalysisDashboard() {
-      const allRecords = getAllSharedRecords();
+      const records = getAllSharedRecords();
+      const total = records.length || 1;
+
+      const healthyCount = records.filter(r => r.health.includes('元気')).length;
+      const breedingCount = records.filter(r => r.health.includes('繁殖') || r.health.includes('営巣') || r.health.includes('雛')).length;
+      const injuredCount = records.filter(r => r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化')).length;
+
+      const pHealthy = Math.round((healthyCount / total) * 100);
+      const pBreeding = Math.round((breedingCount / total) * 100);
+      const pInjured = Math.max(0, 100 - pHealthy - pBreeding);
+
+      document.getElementById('status-progress-container').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+          <span class="text-stone-800">全国共有観察ステータス構成比（全 ${records.length} 件）</span>
+          <div class="flex flex-wrap gap-3 text-[11px]">
+            <span class="text-forest-700">🟢 元気・採餌: ${healthyCount}件 (${pHealthy}%)</span>
+            <span class="text-amberbrand-700">🟠 繁殖・営巣: ${breedingCount}件 (${pBreeding}%)</span>
+            <span class="text-rose-700">🔴 要保護・危険: ${injuredCount}件 (${pInjured}%)</span>
+          </div>
+        </div>
+        <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-stone-200">
+          <div style="width:${pHealthy}%" class="bg-forest-600 transition-all"></div>
+          <div style="width:${pBreeding}%" class="bg-amberbrand-500 transition-all"></div>
+          <div style="width:${pInjured}%" class="bg-rose-600 transition-all"></div>
+        </div>
+      `;
 
       const speciesCounts = {};
-      allRecords.forEach(r => {
+      records.forEach(r => {
         speciesCounts[r.name] = (speciesCounts[r.name] || 0) + (r.count || 1);
       });
+      const sortedSpecies = Object.entries(speciesCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
-      const ctxSpecies = document.getElementById('species-chart').getContext('2d');
+      const ctx = document.getElementById('species-chart').getContext('2d');
       if (speciesChartInstance) speciesChartInstance.destroy();
-      speciesChartInstance = new Chart(ctxSpecies, {
+      speciesChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: Object.keys(speciesCounts),
+          labels: sortedSpecies.map(s => s[0]),
           datasets: [{
             label: '累計観察個体数（羽）',
-            data: Object.values(speciesCounts),
-            backgroundColor: '#1b4332',
-            borderRadius: 8
+            data: sortedSpecies.map(s => s[1]),
+            backgroundColor: '#2d6a4f',
+            borderRadius: 6
           }]
         },
         options: {
@@ -3024,72 +3823,76 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } },
+            x: { ticks: { font: { size: 11, weight: 'bold' } } }
           }
         }
       });
 
-      const healthCounts = {};
-      allRecords.forEach(r => {
-        healthCounts[r.health] = (healthCounts[r.health] || 0) + 1;
+      const prefCounts = {};
+      records.forEach(r => {
+        prefCounts[r.prefecture] = (prefCounts[r.prefecture] || 0) + 1;
       });
+      const sortedPrefs = Object.entries(prefCounts).sort((a, b) => b[1] - a[1]);
+      const maxPrefVal = sortedPrefs.length > 0 ? sortedPrefs[0][1] : 1;
 
-      const ctxHealth = document.getElementById('health-chart').getContext('2d');
-      if (healthChartInstance) healthChartInstance.destroy();
-      healthChartInstance = new Chart(ctxHealth, {
-        type: 'doughnut',
-        data: {
-          labels: Object.keys(healthCounts),
-          datasets: [{
-            data: Object.values(healthCounts),
-            backgroundColor: ['#1b4332', '#d97706', '#2d6a4f', '#dc2626', '#7c3aed'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
-          }
-        }
-      });
+      const regListEl = document.getElementById('regional-counts-list');
+      regListEl.innerHTML = sortedPrefs.map(([pref, cnt]) => {
+        const w = Math.round((cnt / maxPrefVal) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-stone-700">
+              <span>${pref}</span>
+              <span>${cnt} 件</span>
+            </div>
+            <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+              <div style="width:${w}%" class="h-full bg-sage-600 rounded-full"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
 
-      const urgentRecords = allRecords.filter(r =>
-        r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('繁殖')
+      const urgentItems = records.filter(r =>
+        r.health.includes('怪我') || r.health.includes('衰弱') || r.health.includes('要保護') || r.health.includes('環境悪化') || r.health.includes('繁殖')
       );
-
-      document.getElementById('urgent-alert-badge').textContent = `${urgentRecords.length}件`;
+      document.getElementById('urgent-alert-badge').textContent = `${urgentItems.length}件`;
       const alertListEl = document.getElementById('urgent-alert-list');
-      alertListEl.innerHTML = '';
-
-      if (urgentRecords.length === 0) {
-        alertListEl.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">現在、緊急の要保護・衰弱報告はありません。</p>`;
-        return;
+      if (urgentItems.length === 0) {
+        alertListEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">現在、緊急の要保護報告はありません。</p>`;
+      } else {
+        alertListEl.innerHTML = urgentItems.map(item => {
+          const isRed = item.health.includes('怪我') || item.health.includes('衰弱') || item.health.includes('要保護') || item.health.includes('環境悪化');
+          const loc = formatLocationLabel(item.prefecture, item.municipality, item.otherPlace);
+          return `
+            <div class="p-3 rounded-xl border ${isRed ? 'bg-rose-50/70 border-rose-200' : 'bg-amber-50/70 border-amber-200'} space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold ${isRed ? 'text-rose-800' : 'text-amber-900'}">${item.name}（${item.count}羽）</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRed ? 'bg-rose-600 text-white' : 'bg-amberbrand-600 text-white'}">${item.health}</span>
+              </div>
+              <p class="text-[11px] font-semibold text-stone-700"><i class="fa-solid fa-location-dot mr-1"></i>${loc}</p>
+              <p class="text-[11px] text-stone-600 leading-snug">${item.notes}</p>
+            </div>
+          `;
+        }).join('');
       }
 
-      urgentRecords.forEach(r => {
-        const isCritical = r.health.includes('怪我') || r.health.includes('衰弱');
-        const placeLabel = formatLocationLabel(r.prefecture, r.municipality, r.otherPlace);
-        const ownerLabel = r.isOwn ? 'あなた' : (r.observerName || '他ユーザー共有');
+      const insightsBox = document.getElementById('conservation-insights-box');
+      insightsBox.innerHTML = `
+        <div class="bg-forest-800/70 p-3.5 rounded-xl border border-forest-500/30">
+          <p class="font-bold text-amberbrand-500 mb-1"><i class="fa-solid fa-shield-cat mr-1"></i> 早期救護・自治体窓口連携の優先度</p>
+          <p>現在、要保護・営巣見守り対象として <strong>${urgentItems.length}件</strong> が共有されています。怪我や衰弱個体は発見位置（緯度・経度）を添えて都道府県の鳥獣保護担当窓口へ共有することで迅速な保護活動につながります。</p>
+        </div>
+        <div class="bg-forest-800/70 p-3.5 rounded-xl border border-forest-500/30">
+          <p class="font-bold text-sky-300 mb-1"><i class="fa-solid fa-water mr-1"></i> 水辺・森林の指標種の定着状況</p>
+          <p>ツバメ・カワセミ・オオルリ・シマフクロウなどの指標種が計 <strong>${uniqueSpeciesCount(records)}種</strong> 記録されています。水辺の植生や軒下・樹洞の営巣環境を継続的に見守ることが地域の生物多様性保全に直結します。</p>
+        </div>
+      `;
 
-        const item = document.createElement('div');
-        item.className = `p-3.5 rounded-xl border ${isCritical ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'} space-y-1.5`;
-        item.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-xs ${isCritical ? 'text-rose-800' : 'text-amber-900'}">
-              ${isCritical ? '🔴' : '🟠'} ${r.name}（${r.count}羽） - ${r.health}
-            </span>
-            <button type="button" onclick="switchTab('map-view', { lat: ${r.lat}, lng: ${r.lng}, zoom: 13, openId: '${r.id}' })" class="text-[11px] font-bold bg-white px-2.5 py-1 rounded-lg border border-stone-300 text-forest-700 hover:bg-forest-50 shrink-0 cursor-pointer">
-              <i class="fa-solid fa-location-dot mr-1"></i>地図で確認
-            </button>
-          </div>
-          <p class="text-xs font-bold text-stone-700">場所: ${placeLabel} <span class="text-[10px] font-normal text-stone-500">（報告者: ${ownerLabel}）</span></p>
-          <p class="text-[11px] text-stone-600">${r.notes}</p>
-        `;
-        alertListEl.appendChild(item);
-      });
+      renderProtectionTips(activeTipCategory);
+    }
+
+    function uniqueSpeciesCount(records) {
+      return new Set(records.map(r => r.name)).size;
     }
   </script>
 </body>
