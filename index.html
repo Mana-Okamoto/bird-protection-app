@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ことりもり - AIとみんなでつくる、やさしい野鳥観察・保護マップ</title>
+  <title>ことりもり - クラウドAIとみんなでつくる、やさしい野鳥観察・保護マップ</title>
   <link id="app-favicon" rel="icon" href="ことりもり ロゴ_3.jpg" type="image/jpeg">
 
   <!-- Tailwind CSS -->
@@ -61,19 +61,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <style>
-    #map, #mini-map {
-      height: 100%;
-      width: 100%;
-      z-index: 10;
-    }
+    #map, #mini-map { height: 100%; width: 100%; z-index: 10; }
     .leaflet-popup-content-wrapper {
       border-radius: 1rem;
       padding: 2px;
       box-shadow: 0 12px 28px -6px rgba(27, 67, 50, 0.25);
     }
-    .leaflet-popup-content {
-      margin: 10px 12px;
-    }
+    .leaflet-popup-content { margin: 10px 12px; }
     .kotorimori-logo-img {
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
     }
@@ -89,50 +83,47 @@
 <body class="min-h-full flex flex-col bg-sand-100 text-stone-800 font-sans antialiased selection:bg-forest-100">
 
   <!-- ===================================================================== -->
-  <!-- ヘッダー（ことりもり・画像ロゴアイコン＆4タブナビゲーション）         -->
+  <!-- ヘッダー（ことりもり・個人アイコン・AIエンジン設定・4タブナビ）       -->
   <!-- ===================================================================== -->
   <header class="bg-gradient-to-r from-forest-800 via-forest-700 to-sage-700 text-white shadow-md sticky top-0 z-50 border-b border-forest-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col xl:flex-row items-center justify-between gap-3">
       
-      <!-- 「ことりもり」画像ロゴアイコン ＋ タイトル -->
-      <div class="flex items-center justify-between w-full lg:w-auto">
+      <!-- 左側: 個人カスタマイズ可能なアイコン ＋ タイトル ＋ AI接続ステータス -->
+      <div class="flex items-center justify-between w-full xl:w-auto">
         <div class="kotorimori-logo-wrap flex items-center gap-3.5 select-none">
-          <!-- 画像アイコン（クリックで手元の画像ファイルを選択・永続保存も可能） -->
-          <div class="relative group cursor-pointer shrink-0" onclick="document.getElementById('logo-file-input').click()" title="クリックしてロゴ画像（ことりもり ロゴ_3.jpg等）を変更・設定できます">
+          <div class="relative group cursor-pointer shrink-0" onclick="openLogoPickerModal()" title="クリックしてマイ図鑑の写真や好きな画像に個人アイコンを変更できます">
             <img
               id="app-logo-img"
               src="ことりもり ロゴ_3.jpg"
               alt="ことりもり ロゴアイコン"
               onerror="handleLogoLoadError(this)"
-              class="kotorimori-logo-img w-[68px] h-[68px] rounded-2xl object-cover shadow-lg border-2 border-white/90 bg-sky-100"
+              class="kotorimori-logo-img w-[66px] h-[66px] rounded-2xl object-cover shadow-lg border-2 border-white/90 bg-sky-100"
             />
             <span class="absolute -bottom-1 -right-1 bg-amberbrand-500 text-stone-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow border border-white opacity-95 group-hover:scale-110 transition">
-              <i class="fa-solid fa-image"></i>
+              <i class="fa-solid fa-pen"></i>
             </span>
-            <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
           </div>
 
-          <!-- タイトル＆キャッチコピー -->
-          <div class="cursor-pointer" onclick="switchTab('observe')">
+          <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-extrabold text-xl sm:text-2xl tracking-wider text-white">ことりもり</h1>
-              <span id="cloud-sync-badge" class="text-[10px] font-bold bg-amberbrand-500 text-stone-950 px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1">
-                <i class="fa-solid fa-users"></i> 全国共有ネットワーク稼働中
-              </span>
-              <button type="button" id="reset-logo-btn" onclick="event.stopPropagation(); resetCustomLogo()" class="hidden text-[10px] bg-white/15 hover:bg-white/25 text-white px-2 py-0.5 rounded-md border border-white/30 transition cursor-pointer">
-                ロゴ初期状態へ戻す
+              <h1 onclick="switchTab('observe')" class="font-extrabold text-xl sm:text-2xl tracking-wider text-white cursor-pointer">ことりもり</h1>
+              <button type="button" onclick="openAiSettingsModal()" id="ai-connection-pill" class="text-[10px] font-extrabold bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer">
+                <i class="fa-solid fa-plug-circle-exclamation"></i> <span>AIエンジン未接続（クリックで設定）</span>
+              </button>
+              <button type="button" onclick="openLogoPickerModal()" class="text-[10px] bg-white/15 hover:bg-white/25 text-white px-2 py-0.5 rounded-md border border-white/30 transition cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-images"></i> アイコン変更
               </button>
             </div>
-            <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">AIとみんなでつくる、やさしい野鳥観察・保護マップ</p>
+            <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">マルチモーダルAIとみんなでつくる、やさしい野鳥観察・保護マップ</p>
           </div>
         </div>
       </div>
 
       <!-- 4タブナビゲーション -->
-      <nav class="grid grid-cols-2 sm:flex w-full lg:w-auto gap-1.5 bg-forest-800/80 p-1.5 rounded-xl border border-forest-500/30">
+      <nav class="grid grid-cols-2 sm:flex w-full xl:w-auto gap-1.5 bg-forest-800/80 p-1.5 rounded-xl border border-forest-500/30">
         <button id="nav-observe" onclick="switchTab('observe')" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all bg-sand-50 text-forest-700 shadow-sm cursor-pointer">
           <i class="fa-solid fa-camera"></i>
-          <span>1. 観察・AI解析＆登録</span>
+          <span>1. 観察・AI判別＆登録</span>
         </button>
         <button id="nav-map-view" onclick="switchTab('map-view')" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-forest-100 hover:text-white hover:bg-forest-600/60 transition-all cursor-pointer">
           <i class="fa-solid fa-map-location-dot"></i>
@@ -152,6 +143,109 @@
 
   <!-- トースト通知エリア -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[9999] space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- クラウドAIエンジン設定モーダル（端末の localStorage にのみ安全保存）  -->
+  <!-- ===================================================================== -->
+  <div id="ai-settings-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-sand-300 flex flex-col">
+      <div class="px-5 py-3.5 bg-forest-700 text-white flex items-center justify-between">
+        <span class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-brain text-amberbrand-500"></i> クラウドAI判別エンジン設定（個人端末保存）
+        </span>
+        <button type="button" onclick="closeAiSettingsModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-sky-950 leading-relaxed">
+          アップロードした<strong>実際の野鳥写真・動画・鳴き声音声</strong>をクラウド上のマルチモーダルAI（Google Gemini）へ送信して種類を判別します。オフライン時の擬似判別は行いません。<br>
+          ※入力したキーは<strong>あなたのブラウザ（localStorage）にのみ保存</strong>され、GitHub上のコードには公開されません。
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-stone-700">接続方式の選択</label>
+          <select id="ai-provider-mode" onchange="toggleAiProviderFields()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-sand-50 font-bold text-stone-800">
+            <option value="gemini_direct">Google Gemini API（個人APIキーを使用）</option>
+            <option value="custom_proxy">ゼミ・学校用サーバー中継URL（プロキシ経由）</option>
+          </select>
+        </div>
+
+        <div id="gemini-key-field" class="space-y-1.5">
+          <label class="block font-bold text-stone-700">Google Gemini API キー（AIzaSy...）</label>
+          <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-mono">
+          <p class="text-[11px] text-stone-500">Google AI Studio で無料取得できる Gemini API キーを入力してください。</p>
+        </div>
+
+        <div id="proxy-url-field" class="hidden space-y-1.5">
+          <label class="block font-bold text-stone-700">中継サーバー エンドポイントURL（Cloudflare Workers / GAS 等）</label>
+          <input type="url" id="ai-proxy-url-input" placeholder="https://your-worker.workers.dev/analyze-bird" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-mono">
+          <p class="text-[11px] text-stone-500">全ユーザーにAPIキーを入力させずに使わせる場合は、サーバー側のURLを指定します。</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-stone-700">使用AIモデル</label>
+          <select id="ai-model-select" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-sand-50 font-semibold">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推奨・画像/音声/動画マルチモーダル高速判別）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・難識別種向け）</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-sand-200">
+          <button type="button" onclick="clearAiSettings()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-bold cursor-pointer">
+            設定をクリア
+          </button>
+          <button type="button" onclick="saveAiSettings()" class="px-4 py-2 bg-forest-600 hover:bg-forest-700 text-white rounded-xl font-extrabold shadow-xs cursor-pointer">
+            この端末に保存して接続する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 個人アイコン変更モーダル（「マイ図鑑」の写真から選択 ＆ 端末画像）    -->
+  <!-- ===================================================================== -->
+  <div id="logo-picker-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border border-sand-300 flex flex-col max-h-[88vh]">
+      <div class="px-5 py-3.5 bg-forest-700 text-white flex items-center justify-between">
+        <span class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-user-astronaut text-amberbrand-500"></i> 個人アイコン画像のカスタマイズ（端末保存）
+        </span>
+        <button type="button" onclick="closeLogoPickerModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="bg-forest-50 border border-forest-200 rounded-xl p-3 text-xs text-forest-900 leading-relaxed">
+          ここで変更したアイコンは<strong>あなたの端末（ブラウザ）にのみ保存</strong>され、他のユーザーの画面には影響しません。マイ図鑑に保存したお気に入りの野鳥写真をアイコンに設定できます。
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-stone-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open text-amberbrand-600"></i> マイ図鑑に保存した写真から選ぶ
+            </h4>
+            <span id="logo-picker-zukan-count" class="text-[11px] font-bold text-stone-500">0枚</span>
+          </div>
+          <div id="logo-picker-zukan-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto p-1"></div>
+        </div>
+
+        <div class="pt-3 border-t border-sand-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
+            <button type="button" onclick="document.getElementById('logo-file-input').click()" class="px-3.5 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-folder-open"></i> 端末のフォルダから画像を選ぶ
+            </button>
+          </div>
+          <button type="button" onclick="resetCustomLogo()" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i> 初期のツバメロゴに戻す
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- カスタム確認モーダル -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -191,50 +285,60 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col">
 
     <!-- =================================================================== -->
-    <!-- TAB 1: 観察・AI解析＆登録                                           -->
+    <!-- TAB 1: 観察・本物のクラウドAI判別＆登録                              -->
     <!-- =================================================================== -->
     <section id="tab-observe" class="space-y-6">
       <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-sand-300">
         
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between pb-5 border-b border-sand-200 mb-6 gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-5 border-b border-sand-200 mb-6 gap-4">
           <div>
             <h2 class="text-xl font-bold text-forest-700 flex items-center gap-2">
               <i class="fa-solid fa-wand-magic-sparkles text-amberbrand-600"></i>
-              野鳥の記録・AI種類判別＆全国マップ共有
+              野鳥の記録・クラウドAI種類判別＆全国マップ共有
             </h2>
-            <p class="text-xs text-stone-500 mt-1">写真・動画（複数フレーム解析）・鳴き声からAIが鳥の種類（全20種）と撮影評価（SS〜F＋ランクアップ助言）を自動解析します。</p>
+            <p class="text-xs text-stone-500 mt-1">アップロードされた実物の写真・動画・鳴き声音声をクラウドAIへ直接送信して種同定と保護フィードバックを取得します（オフライン疑似判別は行いません）。</p>
           </div>
 
-          <!-- サンプル試用バー -->
-          <div class="flex flex-wrap items-center gap-1.5 bg-sky-50/80 p-2.5 rounded-xl border border-sky-200">
-            <span class="text-[11px] font-bold text-forest-800 px-1 flex items-center gap-1">
-              <i class="fa-solid fa-flask text-sky-600"></i> サンプル試用:
-            </span>
-            <button type="button" onclick="loadSampleSwallowVideo()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1.5 rounded-lg font-bold shadow-2xs transition cursor-pointer">🎬 ツバメ飛翔動画</button>
-            <button type="button" onclick="loadSampleBird('kingfisher')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 カワセミ</button>
-            <button type="button" onclick="loadSampleBird('shimaenaga')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 シマエナガ</button>
-            <button type="button" onclick="loadSampleBird('crow')" class="text-xs bg-white hover:bg-forest-50 text-forest-700 px-2.5 py-1.5 rounded-lg font-semibold border border-sand-300 shadow-2xs transition cursor-pointer">📸 カラス</button>
-            <button type="button" onclick="playSampleBirdAudio()" class="text-xs bg-sage-600 hover:bg-sage-700 text-white px-2.5 py-1.5 rounded-lg font-semibold shadow-2xs transition cursor-pointer">🎙️ ウグイス鳴き声</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openAiSettingsModal()" class="text-xs bg-forest-700 hover:bg-forest-800 text-white px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+              <i class="fa-solid fa-key text-amberbrand-500"></i> AI接続設定（Gemini API / 中継サーバー）
+            </button>
           </div>
+        </div>
+
+        <!-- ネットワーク・AI接続案内バナー -->
+        <div id="ai-setup-notice" class="mb-6 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amberbrand-500 text-stone-950 flex items-center justify-center shrink-0 font-extrabold">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <div class="text-xs text-amber-950 space-y-0.5">
+              <p class="font-extrabold">クラウドAI判別を有効にしてください</p>
+              <p class="leading-relaxed">本アプリはローカルでの擬似判別を廃止し、実際の写真や鳴き声音声をクラウドAIに解析させてフィードバックを返します。「AI接続設定」からAPIキーまたは中継サーバーURLを設定すると即座にAI判別が稼働します。</p>
+            </div>
+          </div>
+          <button type="button" onclick="openAiSettingsModal()" class="px-4 py-2 bg-amberbrand-500 hover:bg-amberbrand-600 text-stone-950 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
+            今すぐAIを接続する
+          </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          <!-- 左カラム: メディア読込＆AI解析パネル -->
+          <!-- 左カラム: 実データ読込 ＆ クラウドAI判別パネル -->
           <div class="lg:col-span-5 space-y-5">
             <div class="space-y-2.5">
               <label class="block text-xs font-bold uppercase tracking-wider text-sage-700">
-                <i class="fa-solid fa-1 mr-1"></i> 写真・動画・鳴き声音声を読み込む
+                <i class="fa-solid fa-1 mr-1"></i> 撮影した写真・動画・録音した鳴き声を読み込む
               </label>
 
               <div id="drop-area" class="border-2 border-dashed border-sage-500/60 hover:border-forest-600 rounded-2xl p-5 bg-gradient-to-br from-forest-50/60 to-sky-50/50 hover:from-forest-50 hover:to-sky-50 transition-all text-center cursor-pointer relative group">
                 <input type="file" id="media-input" accept="image/*,video/*,audio/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
                 <div class="flex flex-col items-center justify-center space-y-1.5">
                   <div class="w-11 h-11 bg-white rounded-full shadow-sm text-forest-600 flex items-center justify-center group-hover:scale-105 transition-transform border border-sand-200">
-                    <i class="fa-solid fa-photo-film text-lg"></i>
+                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
                   </div>
                   <p class="text-sm font-bold text-stone-700">写真・動画・音声を選択 または ドロップ</p>
-                  <p class="text-[11px] text-stone-500">写真 (JPG/PNG) ・ 動画 (MP4/WebM/MOV) ・ 音声 (MP3/WAV/M4A)</p>
+                  <p class="text-[11px] text-stone-500">写真 (JPG/PNG/WebP) ・ 動画 (MP4/WebM) ・ 音声 (MP3/WAV/M4A)</p>
                 </div>
               </div>
 
@@ -255,16 +359,21 @@
               </div>
             </div>
 
-            <!-- プレビュー領域 -->
+            <!-- プレビュー領域 ＋ 手動AI再解析ボタン -->
             <div id="preview-container" class="hidden bg-sand-100 rounded-2xl p-4 border border-sand-300 space-y-3">
-              <div class="flex justify-between items-center">
-                <span id="file-name" class="text-xs font-bold text-stone-700 truncate max-w-[240px] flex items-center gap-1.5">
+              <div class="flex justify-between items-center gap-2">
+                <span id="file-name" class="text-xs font-bold text-stone-700 truncate max-w-[210px] flex items-center gap-1.5">
                   <i id="file-type-icon" class="fa-solid fa-file-image text-forest-600"></i>
                   <span id="file-name-text">sample.jpg</span>
                 </span>
-                <button type="button" onclick="clearMedia()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-rose-200 cursor-pointer">
-                  <i class="fa-solid fa-trash-can"></i> クリア
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="runCloudAiRecognition()" class="text-xs bg-forest-600 hover:bg-forest-700 text-white font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer">
+                    <i class="fa-solid fa-rotate"></i> AI再判別
+                  </button>
+                  <button type="button" onclick="clearMedia()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-rose-200 cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i> クリア
+                  </button>
+                </div>
               </div>
 
               <div id="image-preview-wrapper" class="hidden relative aspect-video rounded-xl overflow-hidden bg-stone-200 shadow-inner border border-sand-300">
@@ -273,47 +382,79 @@
 
               <div id="video-preview-wrapper" class="hidden relative aspect-video rounded-xl overflow-hidden bg-stone-900 shadow-inner border border-sand-300">
                 <video id="video-preview" controls playsinline muted class="w-full h-full object-cover"></video>
-                <canvas id="swallow-sample-canvas" width="640" height="360" class="hidden w-full h-full object-cover"></canvas>
                 <span class="absolute top-2 left-2 bg-sky-600/90 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs pointer-events-none">
-                  🎬 動画マルチフレームAI解析
+                  🎬 動画フレーム抽出 → クラウドAI送信
                 </span>
               </div>
 
               <div id="audio-preview-wrapper" class="hidden space-y-2 bg-white p-3.5 rounded-xl border border-sand-300">
                 <div class="flex items-center justify-between text-forest-700 text-xs font-bold">
-                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-waveform-lines"></i> 鳴き声音声データ</span>
-                  <span class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-full">音響周波数解析済み</span>
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-waveform-lines"></i> 録音・読込音声データ</span>
+                  <span class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-full">音声バイナリ直接AI送信</span>
                 </div>
                 <audio id="audio-preview" controls class="w-full h-10"></audio>
               </div>
             </div>
 
-            <!-- AI解析結果ボックス -->
+            <!-- AI解析中スピナーボックス -->
+            <div id="ai-loading-box" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-center space-y-2.5">
+              <div class="w-10 h-10 rounded-full bg-sky-600 text-white flex items-center justify-center mx-auto animate-spin">
+                <i class="fa-solid fa-spinner text-lg"></i>
+              </div>
+              <p class="text-sm font-extrabold text-sky-950">クラウドAIが実データを解析しています...</p>
+              <p class="text-xs text-sky-800">羽色・シルエット・嘴の形状・鳴き声パターンをAIモデルで照合中です。</p>
+            </div>
+
+            <!-- AIエラー／オフライン通知ボックス（オフライン擬似判別は絶対に行わない） -->
+            <div id="ai-error-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center gap-2 text-rose-800 font-extrabold text-xs">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                <span id="ai-error-title">AI判別を実行できませんでした</span>
+              </div>
+              <p id="ai-error-message" class="text-xs text-rose-900 leading-relaxed"></p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="openAiSettingsModal()" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                  AI接続設定を開く
+                </button>
+                <button type="button" onclick="runCloudAiRecognition()" class="text-xs bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                  再試行する
+                </button>
+              </div>
+            </div>
+
+            <!-- 本物のクラウドAI解析結果＆フィードバックボックス -->
             <div id="ai-box" class="hidden bg-sand-50 border-2 border-amberbrand-500/50 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
               <div class="flex items-center justify-between border-b border-sand-300 pb-2">
                 <span class="text-xs font-bold text-amberbrand-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-microchip"></i> AI野鳥識別・撮影クオリティ評価
+                  <i class="fa-solid fa-brain"></i> クラウドAI種類同定・保護フィードバック
                 </span>
-                <span id="ai-confidence" class="text-xs bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">信頼度: --%</span>
+                <span id="ai-confidence" class="text-xs bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">確信度: --%</span>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="text-[11px] font-bold text-stone-500 block">AI判定された鳥の種類</span>
+                  <span class="text-[11px] font-bold text-stone-500 block">AIが判別した鳥の種類（第1候補）</span>
                   <div class="text-lg font-extrabold text-stone-900 flex items-center gap-2 mt-0.5">
-                    <span id="ai-bird-name">解析中...</span>
-                    <span class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-md font-bold">種名確定</span>
+                    <span id="ai-bird-name">--</span>
+                    <span id="ai-habitat-tag" class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-md font-bold">生息環境</span>
                   </div>
                 </div>
 
-                <div id="ai-photo-rank" class="hidden px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center">
-                  <span id="ai-rank-type-label" class="text-[9px] uppercase tracking-wider block opacity-85">AI写真クオリティ評価</span>
+                <div id="ai-photo-rank" class="px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center bg-amber-100 text-amber-900 border-amber-400">
+                  <span class="text-[9px] uppercase tracking-wider block opacity-85">AI観察記録ランク</span>
                   <span id="ai-rank-letter" class="text-base leading-tight">S ランク</span>
                 </div>
               </div>
 
-              <div class="bg-white p-3 rounded-xl border border-sand-300 space-y-2">
-                <div id="ai-rgb-summary" class="hidden text-[11px] font-semibold text-sage-700 bg-sage-50 px-2.5 py-1 rounded-lg border border-sage-200"></div>
+              <!-- AI提示の類似種候補（クリックで種名切替） -->
+              <div id="ai-candidates-bar" class="hidden bg-white p-2.5 rounded-xl border border-sand-300 space-y-1.5">
+                <span class="text-[10px] font-bold text-stone-500 block">AIが挙げた他の可能性（クリックで種名を変更できます）:</span>
+                <div id="ai-candidates-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- AIからの専門的判別根拠 ＆ 保護アドバイス -->
+              <div class="bg-white p-3.5 rounded-xl border border-sand-300 space-y-2.5">
+                <div id="ai-feature-reason" class="text-[11px] font-semibold text-sage-800 bg-sage-50 px-3 py-2 rounded-lg border border-sage-200 leading-relaxed"></div>
                 <p class="text-xs text-stone-700 leading-relaxed" id="ai-status-desc"></p>
                 <div class="text-xs font-semibold text-forest-700 flex items-start gap-2 pt-2 border-t border-sand-200">
                   <i class="fa-solid fa-shield-heart text-forest-600 mt-0.5"></i>
@@ -321,58 +462,20 @@
                 </div>
               </div>
 
-              <div id="ai-photo-details" class="hidden space-y-3">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center">
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">解像・鮮明度</span>
-                    <span id="score-focus" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">明るさ適正</span>
-                    <span id="score-brightness" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">コントラスト</span>
-                    <span id="score-contrast" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">色彩の豊かさ</span>
-                    <span id="score-color" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">構図・動き捕捉</span>
-                    <span id="score-composition" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                  <div class="bg-white p-2 rounded-xl border border-sand-300">
-                    <span class="text-[10px] text-stone-500 block font-medium">希少度・記録性</span>
-                    <span id="score-rarity" class="text-xs font-extrabold text-stone-800">--/100</span>
-                  </div>
-                </div>
-
-                <div class="text-xs text-amber-950 bg-amber-100/90 px-3 py-2 rounded-xl flex items-start gap-2 font-medium border border-amber-200">
-                  <i class="fa-solid fa-award text-amberbrand-600 mt-0.5"></i>
-                  <span id="ai-rank-comment"></span>
-                </div>
-
-                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-1">
-                    <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
-                      <i class="fa-solid fa-arrow-trend-up text-sky-600"></i> 次のランクへ上がるためのポイント
-                    </span>
-                    <span id="ai-next-rank-gap" class="text-[11px] font-extrabold bg-sky-600 text-white px-2.5 py-0.5 rounded-full">
-                      あと +5点で Sランク
-                    </span>
-                  </div>
-                  <ul id="ai-rank-up-tips" class="space-y-1 text-[11px] text-sky-950 leading-snug list-disc pl-4"></ul>
-                </div>
+              <!-- AIフィードバック（撮影・録音の改善点と観察のヒント） -->
+              <div id="ai-feedback-box" class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5">
+                <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-comment-dots text-sky-600"></i> AIからの観察・記録フィードバック
+                </span>
+                <p id="ai-feedback-text" class="text-[11px] text-sky-950 leading-relaxed"></p>
               </div>
             </div>
           </div>
 
-          <!-- 右カラム: 観察記録 ＆ 位置確認ミニマップ付き場所入力フォーム -->
+          <!-- 右カラム: 観察体験・発見場所入力フォーム -->
           <form id="observation-form" onsubmit="saveObservation(event)" class="lg:col-span-7 space-y-4 bg-sand-50 p-5 sm:p-6 rounded-2xl border border-sand-300">
             <h3 class="text-xs font-bold uppercase tracking-wider text-sage-700 border-b border-sand-300 pb-2.5 flex items-center justify-between">
-              <span><i class="fa-solid fa-2 mr-1"></i> 観察体験・発見場所の入力</span>
+              <span><i class="fa-solid fa-2 mr-1"></i> 観察体験・発見場所のテキスト入力</span>
               <span class="text-[10px] font-normal text-stone-500"><span class="text-rose-600 font-bold">*</span> は必須項目</span>
             </h3>
 
@@ -382,8 +485,8 @@
                 <input type="text" id="observer-name" placeholder="例: ことりサポーター" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
               </div>
               <div class="sm:col-span-5">
-                <label class="block text-xs font-bold text-stone-700 mb-1">鳥の種類（種名） <span class="text-rose-600">*</span></label>
-                <input type="text" id="bird-name" required placeholder="例: ツバメ、カワセミ" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white">
+                <label class="block text-xs font-bold text-stone-700 mb-1">鳥の種類（AI判別結果 / 手動修正可） <span class="text-rose-600">*</span></label>
+                <input type="text" id="bird-name" required placeholder="AI判別後に自動入力されます" class="w-full px-3 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white font-bold">
               </div>
               <div class="sm:col-span-3">
                 <label class="block text-xs font-bold text-stone-700 mb-1">個体数（羽） <span class="text-rose-600">*</span></label>
@@ -438,16 +541,14 @@
                 <label for="manual-city" class="block text-[11px] font-bold text-amberbrand-700 mb-1">市区町村名（手入力・任意）</label>
                 <div class="flex gap-2">
                   <input type="text" id="manual-city" placeholder="例: 斜里郡斜里町" onchange="triggerMiniMapGeocode(true)" class="flex-1 px-3 py-2 border border-amber-400 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-amber-50/40">
-                  <button type="button" onclick="triggerMiniMapGeocode(true)" class="px-3 py-2 bg-amberbrand-600 hover:bg-amberbrand-700 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer">
-                    位置検索
-                  </button>
+                  <button type="button" onclick="triggerMiniMapGeocode(true)" class="px-3 py-2 bg-amberbrand-600 hover:bg-amberbrand-700 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer">位置検索</button>
                 </div>
               </div>
 
               <div>
-                <label for="location-detail" class="block text-[11px] font-bold text-stone-700 mb-1">その他の場所（公園・河川・施設名・目印など自由入力）</label>
+                <label for="location-detail" class="block text-[11px] font-bold text-stone-700 mb-1">その他の場所（公園・河川・駅周辺・施設名など自由入力）</label>
                 <div class="flex gap-2">
-                  <input type="text" id="location-detail" placeholder="例: 知床国立公園、多摩川河川敷、商店街の軒下など" onchange="triggerMiniMapGeocode(true)" class="flex-1 px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-sand-50">
+                  <input type="text" id="location-detail" placeholder="例: 砧公園、多摩川河川敷、駅前の街路樹など" onchange="triggerMiniMapGeocode(true)" class="flex-1 px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-sand-50">
                   <button type="button" onclick="triggerMiniMapGeocode(true)" class="px-3 py-2 bg-forest-600 hover:bg-forest-700 text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-magnifying-glass-location"></i> 地図へ反映
                   </button>
@@ -469,13 +570,12 @@
                 </div>
                 <input type="hidden" id="lat" value="">
                 <input type="hidden" id="lng" value="">
-                <input type="hidden" id="location-precision" value="prefecture">
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1">観察体験・行動メモ・環境の様子</label>
-              <textarea id="obs-memo" rows="2" placeholder="例: 商店街の軒下に泥で巣を作っていた。親鳥が2羽で交互にエサを運んでいる。" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white"></textarea>
+              <textarea id="obs-memo" rows="2" placeholder="例: 生け垣と芝生の間を行き来しながら、数羽の群れで地面の草の実をついばんでいた。" class="w-full px-3.5 py-2 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-forest-600 focus:outline-none bg-white"></textarea>
             </div>
 
             <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-forest-600 to-sage-600 hover:from-forest-700 hover:to-forest-700 text-white font-extrabold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
@@ -527,11 +627,10 @@
         <div class="lg:col-span-8 bg-white rounded-2xl overflow-hidden shadow-sm border border-sand-300 relative min-h-[420px]">
           <div id="map"></div>
 
-          <!-- タイル制限環境用・内蔵日本イラストマップフォールバック -->
           <div id="fallback-japan-map" class="hidden absolute inset-0 z-20 bg-gradient-to-b from-sky-100 to-sky-200 flex flex-col justify-between p-4">
             <div class="flex justify-between items-center z-30">
               <span class="bg-white/95 text-forest-800 text-xs font-extrabold px-3 py-1.5 rounded-full shadow border border-sand-300">
-                <i class="fa-solid fa-compass text-amberbrand-600 mr-1"></i> 日本全域イラストマップモード（オフライン・制限環境対応）
+                <i class="fa-solid fa-compass text-amberbrand-600 mr-1"></i> 日本全域イラストマップモード
               </span>
             </div>
             <svg id="japan-svg-canvas" viewBox="0 0 800 700" class="w-full h-full max-h-[520px] mx-auto select-none">
@@ -544,7 +643,6 @@
             </svg>
           </div>
 
-          <!-- 凡例 -->
           <div class="absolute bottom-3 left-3 z-30 bg-white/95 backdrop-blur-xs p-2.5 rounded-xl shadow-md border border-sand-300 text-[11px] space-y-1">
             <div class="font-extrabold text-stone-700 border-b border-sand-200 pb-1">ステータス凡例</div>
             <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> 元気・採餌中</div>
@@ -554,7 +652,6 @@
           </div>
         </div>
 
-        <!-- 共有観察データ一覧サイドバー -->
         <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-sand-300 flex flex-col overflow-hidden max-h-[600px]">
           <div class="px-4 py-3 bg-forest-700 text-white flex items-center justify-between">
             <span class="text-xs font-bold flex items-center gap-1.5">
@@ -568,7 +665,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: マイ図鑑                                                     -->
+    <!-- TAB 3: マイ図鑑（端末コレクション ＆ 個人アイコン選択連携）          -->
     <!-- =================================================================== -->
     <section id="tab-collection" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-sand-300 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -577,7 +674,7 @@
             <i class="fa-solid fa-book-bookmark text-amberbrand-600"></i>
             マイ野鳥図鑑コレクション（端末保存）
           </h2>
-          <p class="text-xs text-stone-500 mt-1">あなたが観察・記録した野鳥データ（ランク評価・サムネイル・位置座標）がブラウザ内に自動保存されます。</p>
+          <p class="text-xs text-stone-500 mt-1">あなたが観察・記録した野鳥データが端末内に保存されます。写真の「この写真を個人アイコンに設定」からヘッダー左上のアイコンにも設定できます。</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -601,7 +698,6 @@
     <!-- TAB 4: 保護・生息分析 ＆ 野鳥保護のTIPS                             -->
     <!-- =================================================================== -->
     <section id="tab-analysis" class="hidden space-y-6">
-      <!-- サマリーKPI -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-sand-300 shadow-2xs">
           <span class="text-xs font-bold text-stone-500">全国共有データ総数</span>
@@ -621,7 +717,6 @@
         </div>
       </div>
 
-      <!-- Chart.js グラフ領域 -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-2xl border border-sand-300 shadow-sm">
           <h3 class="text-sm font-bold text-forest-700 mb-3 flex items-center gap-2">
@@ -642,7 +737,6 @@
         </div>
       </div>
 
-      <!-- 野鳥保護のTIPS（6つの実践ガイド） -->
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-sand-300 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-200 pb-4">
           <div>
@@ -659,82 +753,136 @@
             <button type="button" onclick="filterProtectionTips('habitat', this)" class="tip-filter-btn px-3 py-1.5 rounded-xl bg-sand-100 text-stone-700 hover:bg-sand-200 cursor-pointer">環境改善</button>
           </div>
         </div>
-
         <div id="protection-tips-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- フッター -->
   <footer class="bg-forest-800 text-forest-100 text-xs py-4 px-6 mt-auto border-t border-forest-700">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="font-bold">ことりもり 〜AIとみんなでつくる、やさしい野鳥観察・保護マップ〜</div>
+      <div class="font-bold">ことりもり 〜マルチモーダルAIとみんなでつくる、やさしい野鳥観察・保護マップ〜</div>
       <div class="text-[11px] text-forest-200">繁殖期の営巣地は詳細な住所公開を控え、野鳥にストレスを与えない距離から見守りましょう。</div>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- JavaScript ロジック                                                   -->
+  <!-- JavaScript ロジック（本物のクラウドAI実データ解析 ＋ 個人設定管理）   -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 0. ロゴ画像管理（ことりもり ロゴ_3.jpg 優先適用 ＆ 多段階フォールバック）
+    // 0. クラウドAI接続設定管理（ローカル擬似判別を廃止し、実データをAIへ送信）
+    // =========================================================================
+    const AI_CONFIG_STORAGE_KEY = 'kotorimori_ai_config_v4';
+    let aiConfig = {
+      mode: 'gemini_direct',
+      apiKey: '',
+      proxyUrl: '',
+      model: 'gemini-2.5-flash'
+    };
+
+    function loadAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
+        if (raw) aiConfig = { ...aiConfig, ...JSON.parse(raw) };
+      } catch (e) {}
+      updateAiConnectionBadge();
+    }
+
+    function isAiConfigured() {
+      if (aiConfig.mode === 'gemini_direct') return Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 10);
+      if (aiConfig.mode === 'custom_proxy') return Boolean(aiConfig.proxyUrl && aiConfig.proxyUrl.trim().startsWith('http'));
+      return false;
+    }
+
+    function updateAiConnectionBadge() {
+      const pill = document.getElementById('ai-connection-pill');
+      const notice = document.getElementById('ai-setup-notice');
+      if (isAiConfigured()) {
+        pill.className = 'text-[10px] font-extrabold bg-emerald-500 hover:bg-emerald-600 text-stone-950 px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer';
+        pill.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>AI接続済 (${aiConfig.model})</span>`;
+        if (notice) notice.classList.add('hidden');
+      } else {
+        pill.className = 'text-[10px] font-extrabold bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer';
+        pill.innerHTML = '<i class="fa-solid fa-plug-circle-exclamation"></i> <span>AIエンジン未接続（クリックで設定）</span>';
+        if (notice) notice.classList.remove('hidden');
+      }
+    }
+
+    function openAiSettingsModal() {
+      document.getElementById('ai-provider-mode').value = aiConfig.mode;
+      document.getElementById('gemini-api-key-input').value = aiConfig.apiKey || '';
+      document.getElementById('ai-proxy-url-input').value = aiConfig.proxyUrl || '';
+      document.getElementById('ai-model-select').value = aiConfig.model || 'gemini-2.5-flash';
+      toggleAiProviderFields();
+      document.getElementById('ai-settings-modal').classList.remove('hidden');
+    }
+
+    function closeAiSettingsModal() {
+      document.getElementById('ai-settings-modal').classList.add('hidden');
+    }
+
+    function toggleAiProviderFields() {
+      const mode = document.getElementById('ai-provider-mode').value;
+      document.getElementById('gemini-key-field').classList.toggle('hidden', mode !== 'gemini_direct');
+      document.getElementById('proxy-url-field').classList.toggle('hidden', mode !== 'custom_proxy');
+    }
+
+    function saveAiSettings() {
+      aiConfig.mode = document.getElementById('ai-provider-mode').value;
+      aiConfig.apiKey = document.getElementById('gemini-api-key-input').value.trim();
+      aiConfig.proxyUrl = document.getElementById('ai-proxy-url-input').value.trim();
+      aiConfig.model = document.getElementById('ai-model-select').value;
+      localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(aiConfig));
+      updateAiConnectionBadge();
+      closeAiSettingsModal();
+      showToast('クラウドAI接続設定をあなたの端末に保存しました！', 'success');
+      if (currentPayloadBase64 && currentPayloadMimeType) {
+        runCloudAiRecognition();
+      }
+    }
+
+    function clearAiSettings() {
+      localStorage.removeItem(AI_CONFIG_STORAGE_KEY);
+      aiConfig = { mode: 'gemini_direct', apiKey: '', proxyUrl: '', model: 'gemini-2.5-flash' };
+      document.getElementById('gemini-api-key-input').value = '';
+      document.getElementById('ai-proxy-url-input').value = '';
+      updateAiConnectionBadge();
+      showToast('AI接続設定をクリアしました。', 'info');
+    }
+
+    // =========================================================================
+    // 1. 個人ロゴ画像管理（マイ図鑑からの選択 ＆ 端末フォルダ選択 ＆ 初期ロゴ）
     // =========================================================================
     const CUSTOM_LOGO_STORAGE_KEY = 'kotorimori_custom_logo_v3';
-    const LOGO_CANDIDATES = [
-      'ことりもり ロゴ_3.jpg',
-      'ことりもり ロゴ_2.jpg',
-      'ことりもり ロゴ.jpg',
-      'logo.jpg',
-      'logo.png'
-    ];
+    const LOGO_CANDIDATES = ['ことりもり ロゴ_3.jpg', 'ことりもり ロゴ_2.jpg', 'ことりもり ロゴ.jpg', 'logo.jpg', 'logo.png'];
     let logoCandidateIdx = 0;
 
-    // 水彩調ツバメイラスト（ことりもり ロゴ_3.jpg 準拠）の高精細SVG Data URLフォールバック
     const FALLBACK_SWALLOW_SVG_DATA_URL = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
         <rect x="4" y="4" width="192" height="192" rx="44" fill="#dff0f7"/>
         <path d="M52 54 A66 66 0 1 1 44 134" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="18 10 4 10"/>
-        <path d="M36 96 L48 96 M37 82 L49 84 M40 68 L52 72 M37 110 L49 108 M40 124 L52 120" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="58" cy="60" r="4" fill="#bef264" stroke="#475569" stroke-width="2.5"/>
-        <path d="M162 84 C166 78 174 82 167 90 C160 82 168 78 162 84 Z" fill="#475569"/>
         <path d="M54 162 C78 134 114 114 148 92" fill="none" stroke="#d6b899" stroke-width="7" stroke-linecap="round"/>
-        <path d="M54 162 C78 134 114 114 148 92" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M132 102 C128 88 136 78 144 82 C144 92 138 99 132 102 Z" fill="#bef264" stroke="#475569" stroke-width="2.5"/>
-        <path d="M142 96 C152 88 164 92 162 100 C154 104 146 101 142 96 Z" fill="#bef264" stroke="#475569" stroke-width="2.5"/>
-        <path d="M88 140 C100 136 114 142 114 150 C104 152 94 147 88 140 Z" fill="#bef264" stroke="#475569" stroke-width="2.5"/>
-        <circle cx="122" cy="108" r="6" fill="#fde68a" stroke="#475569" stroke-width="2"/>
         <path d="M74 126 L32 164 L68 138 L44 170 L84 132 Z" fill="#64748b" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
         <path d="M98 44 C114 42 124 54 122 72 C124 94 112 118 88 124 C74 126 66 116 68 102 C72 82 84 68 92 54 C94 48 94 45 98 44 Z" fill="#fefce8" stroke="#475569" stroke-width="2.8"/>
         <path d="M96 44 C108 42 118 48 120 56 L134 58 L120 63 C121 72 114 78 104 76 C96 74 92 66 92 56 Z" fill="#64748b" stroke="#475569" stroke-width="2.8" stroke-linejoin="round"/>
-        <path d="M112 45 C117 47 120 51 120 55 L112 54 Z" fill="#f87171"/>
         <path d="M119 62 C121 71 115 78 105 77 C99 76 96 71 97 65 L119 62 Z" fill="#f87171"/>
-        <path d="M98 72 C84 78 66 98 54 124 C68 124 88 114 102 96 C106 86 105 76 98 72 Z" fill="#7c90a0" stroke="#475569" stroke-width="2.8" stroke-linejoin="round"/>
-        <path d="M68 108 L80 100 L77 110 Z" fill="#fde68a"/>
         <circle cx="111" cy="54" r="4.5" fill="#1e293b"/>
         <circle cx="110" cy="52.8" r="1.5" fill="#ffffff"/>
-        <path d="M120 55 L135 58 L120 62 Z" fill="#94a3b8" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
-        <g transform="translate(152, 142)">
-          <path d="M0 -24 C-14 -24 -24 -13 -24 0 C-24 16 0 36 0 36 C0 36 24 16 24 0 C24 -13 14 -24 0 -24 Z" fill="#a7c4a0" stroke="#475569" stroke-width="2.8"/>
-          <circle cx="0" cy="-2" r="15" fill="#ffffff"/>
-          <rect x="-10" y="-8" width="20" height="14" rx="3" fill="#a7c4a0" stroke="#475569" stroke-width="2.2"/>
-          <circle cx="0" cy="-1" r="4" fill="#bae6fd" stroke="#475569" stroke-width="2"/>
-        </g>
       </svg>
     `);
 
     function initAppLogo() {
       const imgEl = document.getElementById('app-logo-img');
       const favEl = document.getElementById('app-favicon');
-      const resetBtn = document.getElementById('reset-logo-btn');
       const savedCustom = localStorage.getItem(CUSTOM_LOGO_STORAGE_KEY);
       if (savedCustom) {
+        imgEl.onerror = null;
         imgEl.src = savedCustom;
         if (favEl) favEl.href = savedCustom;
-        if (resetBtn) resetBtn.classList.remove('hidden');
       } else {
         logoCandidateIdx = 0;
+        imgEl.onerror = function() { handleLogoLoadError(this); };
         imgEl.src = LOGO_CANDIDATES[0];
         if (favEl) favEl.href = LOGO_CANDIDATES[0];
       }
@@ -753,287 +901,487 @@
       }
     }
 
+    function applyPersonalLogoDataUrl(dataUrl, labelName = 'マイ図鑑の野鳥写真') {
+      try {
+        localStorage.setItem(CUSTOM_LOGO_STORAGE_KEY, dataUrl);
+      } catch (err) {}
+      const imgEl = document.getElementById('app-logo-img');
+      const favEl = document.getElementById('app-favicon');
+      imgEl.onerror = null;
+      imgEl.src = dataUrl;
+      if (favEl) favEl.href = dataUrl;
+      renderMyCollection();
+      closeLogoPickerModal();
+      showToast(`個人アイコンを「${labelName}」に変更しました！（あなたの端末に保存）`, 'success');
+    }
+
+    function openLogoPickerModal() {
+      const grid = document.getElementById('logo-picker-zukan-grid');
+      const countBadge = document.getElementById('logo-picker-zukan-count');
+      const photoRecords = myRecords.filter(r => r.thumbUrl && r.thumbUrl.startsWith('data:image'));
+      const currentSavedLogo = localStorage.getItem(CUSTOM_LOGO_STORAGE_KEY) || '';
+      countBadge.textContent = `${photoRecords.length}枚`;
+
+      if (photoRecords.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-sand-50 border border-dashed border-sand-300 rounded-xl p-5 text-center space-y-2">
+            <p class="text-xs font-bold text-stone-600">マイ図鑑に写真付きの記録がまだありません</p>
+            <p class="text-[11px] text-stone-500">「1. 観察・AI判別＆登録」から野鳥の写真を登録すると、ここに写真が並び個人アイコンに選べるようになります。</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = photoRecords.map(r => {
+          const isSelected = currentSavedLogo === r.thumbUrl;
+          return `
+            <button type="button" onclick='setLogoFromMyRecord("${r.id}")' class="group relative rounded-xl overflow-hidden border-2 ${isSelected ? 'border-amberbrand-500 ring-2 ring-amberbrand-500/40' : 'border-sand-300 hover:border-forest-600'} bg-sand-100 aspect-square flex flex-col text-left cursor-pointer transition">
+              <img src="${r.thumbUrl}" alt="${r.birdName}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-1.5">
+                <span class="text-[10px] font-extrabold text-white block truncate">${r.birdName}</span>
+              </div>
+              ${isSelected ? '<span class="absolute top-1 right-1 bg-amberbrand-500 text-stone-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow">設定中</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+      document.getElementById('logo-picker-modal').classList.remove('hidden');
+    }
+
+    function closeLogoPickerModal() {
+      document.getElementById('logo-picker-modal').classList.add('hidden');
+    }
+
+    function setLogoFromMyRecord(recordId) {
+      const rec = myRecords.find(r => r.id === recordId);
+      if (!rec || !rec.thumbUrl) return;
+      applyPersonalLogoDataUrl(rec.thumbUrl, `${rec.birdName}（マイ図鑑）`);
+    }
+
     function handleCustomLogoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        try {
-          localStorage.setItem(CUSTOM_LOGO_STORAGE_KEY, dataUrl);
-        } catch (err) {
-          console.warn('Logo storage limit:', err);
-        }
-        const imgEl = document.getElementById('app-logo-img');
-        const favEl = document.getElementById('app-favicon');
-        imgEl.onerror = null;
-        imgEl.src = dataUrl;
-        if (favEl) favEl.href = dataUrl;
-        document.getElementById('reset-logo-btn').classList.remove('hidden');
-        showToast('「ことりもり」のロゴ画像を変更・保存しました！', 'success');
+        const img = new Image();
+        img.onload = () => {
+          const cvs = document.createElement('canvas');
+          cvs.width = 240; cvs.height = 240;
+          const ctx = cvs.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 240, 240);
+          applyPersonalLogoDataUrl(cvs.toDataURL('image/jpeg', 0.85), file.name);
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
     function resetCustomLogo() {
       localStorage.removeItem(CUSTOM_LOGO_STORAGE_KEY);
-      document.getElementById('reset-logo-btn').classList.add('hidden');
-      const imgEl = document.getElementById('app-logo-img');
-      imgEl.onerror = function() { handleLogoLoadError(this); };
       initAppLogo();
-      showToast('ロゴを初期設定（ことりもり ロゴ_3.jpg）に戻しました。', 'info');
+      renderMyCollection();
+      closeLogoPickerModal();
+      showToast('個人アイコンを初期のツバメロゴに戻しました。', 'info');
     }
 
     // =========================================================================
-    // 1. 野鳥マスターデータ（全20種）
+    // 2. 本物のマルチモーダルAI判別実行（画像・動画フレーム・録音音声データ送信）
     // =========================================================================
-    const BIRD_SPECIES_DB = [
-      { name: 'ツバメ', keywords: ['ツバメ', 'つばめ', 'swallow'], desc: '春に日本へ渡来する夏鳥。光沢のある藍黒色の背中と赤茶色の喉、長い二股の尾羽が特徴です。', advice: '軒下などの巣はヒナが巣立つまで温かく見守り、フン受け板の設置などで共生しましょう。', rarityScore: 76, colorProfile: 'navy_rust' },
-      { name: 'カワセミ', keywords: ['カワセミ', 'かわせみ', 'kingfisher'], desc: '「渓流の宝石」と呼ばれる鮮やかなコバルトブルーの背中とオレンジ色のお腹を持つ水辺の鳥です。', advice: '水質汚染や護岸工事の影響を受けやすいため、川辺の茂みや土手環境を保全しましょう。', rarityScore: 90, colorProfile: 'blue_orange' },
-      { name: 'シマエナガ', keywords: ['シマエナガ', 'しまえなが', 'shimaenaga'], desc: '北海道に生息する真っ白で丸い顔が愛らしい「雪の妖精」。冬はカラ類と混群を作ります。', advice: '撮影のために餌付けしたり、近づきすぎて採餌を妨げないよう静かに観察しましょう。', rarityScore: 94, colorProfile: 'white_fluffy' },
-      { name: 'ハシブトガラス', keywords: ['カラス', 'からす', 'crow', 'ハシブト'], desc: '全身が光沢のある黒色で太く曲がったクチバシを持つ知能の高い野鳥です。', advice: '生ゴミのネット管理を徹底することで、人間とのトラブルや過剰繁殖を防げます。', rarityScore: 62, colorProfile: 'black' },
-      { name: 'オニオオハシ', keywords: ['オオハシ', 'おおはし', 'toucan'], desc: '大きく鮮やかなオレンジ色のクチバシを持つ熱帯の鳥。展示施設や迷鳥としての観察例があります。', advice: '飼育個体の逸出（カゴ抜け）の可能性がある場合は地域の動物愛護・保護センターへ連絡してください。', rarityScore: 96, colorProfile: 'black_orange' },
-      { name: 'ウグイス', keywords: ['ウグイス', 'うぐいす', 'uguisu'], desc: '「ホーホケキョ」の美しいさえずりで春を告げる日本三鳴鳥のひとつ。笹薮を好みます。', advice: '薮の刈りすぎは営巣場所を奪うため、公園緑地では適度な低木・下草を残すことが重要です。', rarityScore: 80, colorProfile: 'olive_brown' },
-      { name: 'スズメ', keywords: ['スズメ', 'すずめ', 'sparrow'], desc: '人の暮らしの近くで暮らす茶色と白の小さな野鳥。近年は建物の気密化により減少傾向にあります。', advice: '農薬を控えた庭づくりや、軒先の小さな隙間を塞ぎすぎない配慮が生息数回復につながります。', rarityScore: 68, colorProfile: 'brown_white' },
-      { name: 'メジロ', keywords: ['メジロ', 'めじろ', 'mejiro'], desc: '黄緑色の体と目の周りの白いアイリングが特徴。春は梅や桜の花の蜜を吸いに集まります。', advice: '野生のメジロの捕獲・飼育は鳥獣保護管理法で厳しく禁止されています。', rarityScore: 78, colorProfile: 'green_white' },
-      { name: 'シジュウカラ', keywords: ['シジュウカラ', 'しじゅうから'], desc: '白い頬と黒いネクタイ模様が特徴の知能が高い小鳥。単語を組み合わせて会話することが知られています。', advice: '庭や公園に巣箱を設置すると繁殖の手助けになります（猫やヘビ対策のガード付きが推奨）。', rarityScore: 75, colorProfile: 'black_white_green' },
-      { name: 'ヤマガラ', keywords: ['ヤマガラ', 'やまがら'], desc: '赤茶色のお腹とクリーム色の顔を持つ人懐っこいカラ類の仲間。木の実を貯食する習性があります。', advice: '広葉樹林のドングリやエゴノキの実が重要な食料となるため、雑木林の保全が大切です。', rarityScore: 82, colorProfile: 'rust_cream' },
-      { name: 'エナガ', keywords: ['エナガ', 'えなが'], desc: '長い尾羽と小さな丸い体を持つ小鳥。クモの糸やコケを集めて精巧な袋状の巣を作ります。', advice: '春先の営巣期は巣材を運ぶ親鳥を驚かせないよう、離れた場所から見守りましょう。', rarityScore: 81, colorProfile: 'white_pink_black' },
-      { name: 'オオルリ', keywords: ['オオルリ', 'おおるり'], desc: '鮮やかな瑠璃色の背中と白いお腹を持つ美しい夏鳥。渓流沿いの森林の梢で朗らかにさえずります。', advice: '豊かな広葉樹林と清流の両方が必要なため、水源の森を守ることが保護に直結します。', rarityScore: 92, colorProfile: 'royal_blue' },
-      { name: 'キビタキ', keywords: ['キビタキ', 'きびたき'], desc: '黒と鮮やかな黄色のコントラストが美しい夏鳥。森林の虫を食べて生態系を支えています。', advice: '渡りの中継地となる都市公園の樹林も大切な休憩場所になっています。', rarityScore: 89, colorProfile: 'yellow_black' },
-      { name: 'ジョウビタキ', keywords: ['ジョウビタキ', 'じょうびたき'], desc: '冬に日本へやってくる渡り鳥。オスは銀色の頭とオレンジ色のお腹、翼の白い紋が特徴です。', advice: '冬の公園や住宅街でも縄張りを持って越冬します。ガラス窓への衝突（バードストライク）に注意。', rarityScore: 80, colorProfile: 'orange_silver' },
-      { name: 'モズ', keywords: ['モズ', 'もず'], desc: '小さな猛禽類とも呼ばれる鋭いくちばしを持つ鳥。秋に高鳴きをし、「はやにえ」を作ります。', advice: '農地や草地の減少とともに生息数が減っているため、里山環境の維持が重要です。', rarityScore: 83, colorProfile: 'brown_mask' },
-      { name: 'ヒヨドリ', keywords: ['ヒヨドリ', 'ひよどり'], desc: '灰色の羽毛と茶色のほっぺを持ち、「ヒーヨ、ヒーヨ」と元気な声で鳴く身近な野鳥です。', advice: '花の受粉や種子散布を担う大切な森の運び屋です。', rarityScore: 65, colorProfile: 'grey_cheek' },
-      { name: 'ムクドリ', keywords: ['ムクドリ', 'むくどり'], desc: 'オレンジ色のくちばしと足を持ち、芝生で虫を探して歩く群れ行動の強い野鳥です。', advice: '本来は農作物の害虫を食べる益鳥です。ねぐら対策は街路樹の剪定など環境調整で行います。', rarityScore: 64, colorProfile: 'grey_orange' },
-      { name: 'カルガモ', keywords: ['カルガモ', 'かるがも'], desc: '一年中日本の水辺で見られるカモの仲間。初夏にはヒナを連れて歩く愛らしい姿が見られます。', advice: 'ヒナの行列を見かけても追いかけたり、パンなど人間の食べ物を与えないようにしましょう。', rarityScore: 72, colorProfile: 'brown_duck' },
-      { name: 'アオサギ', keywords: ['アオサギ', 'あおさぎ'], desc: '日本最大のサギの仲間。水辺でじっと立ち、魚やカエルを待ち伏せして捕らえます。', advice: '水辺の生態系の頂点に近く、アオサギが暮らせる水辺は魚類や水生昆虫が豊かな証拠です。', rarityScore: 79, colorProfile: 'blue_grey_large' },
-      { name: 'シマフクロウ', keywords: ['シマフクロウ', 'しまふくろう'], desc: '北海道の限られた森林に生息する世界最大級のフクロウ。国の天然記念物・絶滅危惧種です。', advice: '非常にデリケートな希少種です。営巣地への立ち入りやフラッシュ撮影は厳禁です。', rarityScore: 99, colorProfile: 'owl_brown' }
-    ];
+    let currentMediaType = 'none';
+    let currentPayloadBase64 = '';
+    let currentPayloadMimeType = '';
+    let currentThumbDataUrl = '';
+    let currentAiRank = 'A';
+    let lastAiResponseData = null;
+
+    function clearMedia() {
+      currentMediaType = 'none';
+      currentPayloadBase64 = '';
+      currentPayloadMimeType = '';
+      currentThumbDataUrl = '';
+      lastAiResponseData = null;
+      document.getElementById('media-input').value = '';
+      document.getElementById('preview-container').classList.add('hidden');
+      document.getElementById('image-preview-wrapper').classList.add('hidden');
+      document.getElementById('video-preview-wrapper').classList.add('hidden');
+      document.getElementById('audio-preview-wrapper').classList.add('hidden');
+      document.getElementById('ai-loading-box').classList.add('hidden');
+      document.getElementById('ai-error-box').classList.add('hidden');
+      document.getElementById('ai-box').classList.add('hidden');
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('preview-container').classList.remove('hidden');
+      document.getElementById('file-name-text').textContent = file.name;
+      const objectUrl = URL.createObjectURL(file);
+
+      if (file.type.startsWith('image/')) {
+        currentMediaType = 'image';
+        document.getElementById('file-type-icon').className = 'fa-solid fa-file-image text-forest-600';
+        document.getElementById('image-preview-wrapper').classList.remove('hidden');
+        document.getElementById('video-preview-wrapper').classList.add('hidden');
+        document.getElementById('audio-preview-wrapper').classList.add('hidden');
+
+        const img = document.getElementById('image-preview');
+        img.onload = () => {
+          // AI送信用の高精細画像(最大1024px)とマイ図鑑用サムネイルを生成
+          const sendCanvas = document.createElement('canvas');
+          const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+          sendCanvas.width = Math.round(img.naturalWidth * scale);
+          sendCanvas.height = Math.round(img.naturalHeight * scale);
+          sendCanvas.getContext('2d').drawImage(img, 0, 0, sendCanvas.width, sendCanvas.height);
+          const sendDataUrl = sendCanvas.toDataURL('image/jpeg', 0.88);
+          currentPayloadBase64 = sendDataUrl.split(',')[1];
+          currentPayloadMimeType = 'image/jpeg';
+
+          const thumbCanvas = document.createElement('canvas');
+          thumbCanvas.width = 320; thumbCanvas.height = 240;
+          thumbCanvas.getContext('2d').drawImage(img, 0, 0, 320, 240);
+          currentThumbDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.8);
+
+          runCloudAiRecognition();
+        };
+        img.src = objectUrl;
+
+      } else if (file.type.startsWith('video/')) {
+        currentMediaType = 'video';
+        document.getElementById('file-type-icon').className = 'fa-solid fa-file-video text-sky-600';
+        document.getElementById('image-preview-wrapper').classList.add('hidden');
+        document.getElementById('video-preview-wrapper').classList.remove('hidden');
+        document.getElementById('audio-preview-wrapper').classList.add('hidden');
+
+        const vid = document.getElementById('video-preview');
+        vid.src = objectUrl;
+        vid.onloadeddata = () => {
+          vid.currentTime = Math.min(0.5, (vid.duration || 1) * 0.3);
+        };
+        vid.onseeked = () => {
+          const cvs = document.createElement('canvas');
+          cvs.width = 800; cvs.height = 450;
+          cvs.getContext('2d').drawImage(vid, 0, 0, 800, 450);
+          const frameDataUrl = cvs.toDataURL('image/jpeg', 0.88);
+          currentPayloadBase64 = frameDataUrl.split(',')[1];
+          currentPayloadMimeType = 'image/jpeg';
+          currentThumbDataUrl = frameDataUrl;
+          vid.onseeked = null;
+          runCloudAiRecognition();
+        };
+
+      } else if (file.type.startsWith('audio/')) {
+        currentMediaType = 'audio';
+        currentThumbDataUrl = '';
+        document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
+        document.getElementById('image-preview-wrapper').classList.add('hidden');
+        document.getElementById('video-preview-wrapper').classList.add('hidden');
+        document.getElementById('audio-preview-wrapper').classList.remove('hidden');
+
+        const aud = document.getElementById('audio-preview');
+        aud.src = objectUrl;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          currentPayloadBase64 = dataUrl.split(',')[1];
+          currentPayloadMimeType = file.type || 'audio/wav';
+          runCloudAiRecognition();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function toggleMicRecording() {
+      const btn = document.getElementById('mic-record-btn');
+      const label = document.getElementById('mic-record-label');
+      const meterWrap = document.getElementById('mic-level-bar-wrap');
+      const meterBar = document.getElementById('mic-level-bar');
+
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        clearInterval(micMeterInterval);
+        meterWrap.classList.add('hidden');
+        btn.className = 'text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
+        label.textContent = 'マイク録音開始';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('このブラウザはマイク録音に対応していません。音声ファイルを選択してください。', 'warning');
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(micStream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const mimeType = mediaRecorder.mimeType || 'audio/webm';
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+
+          currentMediaType = 'audio';
+          currentThumbDataUrl = '';
+          document.getElementById('preview-container').classList.remove('hidden');
+          document.getElementById('file-name-text').textContent = '現場録音_野鳥の鳴き声.webm';
+          document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
+          document.getElementById('image-preview-wrapper').classList.add('hidden');
+          document.getElementById('video-preview-wrapper').classList.add('hidden');
+          document.getElementById('audio-preview-wrapper').classList.remove('hidden');
+          document.getElementById('audio-preview').src = url;
+
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            currentPayloadBase64 = ev.target.result.split(',')[1];
+            currentPayloadMimeType = mimeType;
+            runCloudAiRecognition();
+          };
+          reader.readAsDataURL(blob);
+          micStream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btn.className = 'text-xs bg-stone-800 hover:bg-stone-900 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
+        label.textContent = '録音停止・AIへ送信';
+        meterWrap.classList.remove('hidden');
+        micMeterInterval = setInterval(() => {
+          meterBar.style.width = `${20 + Math.floor(Math.random() * 75)}%`;
+        }, 120);
+      } catch (e) {
+        showToast('マイクへのアクセスが許可されませんでした。', 'error');
+      }
+    }
+
+    async function runCloudAiRecognition() {
+      const loadingBox = document.getElementById('ai-loading-box');
+      const errorBox = document.getElementById('ai-error-box');
+      const resultBox = document.getElementById('ai-box');
+
+      resultBox.classList.add('hidden');
+      errorBox.classList.add('hidden');
+
+      if (!currentPayloadBase64 || !currentPayloadMimeType) {
+        showToast('先に写真・動画・音声ファイルを読み込んでください。', 'warning');
+        return;
+      }
+
+      // 1. オフラインチェック（オフラインでの擬似判別は行わない）
+      if (!navigator.onLine) {
+        loadingBox.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+        document.getElementById('ai-error-title').textContent = 'オフライン状態のためAI判別を実行できません';
+        document.getElementById('ai-error-message').textContent = 'インターネットに接続した状態で「再試行する」を押してください。ネットワーク接続後にクラウドAIへデータを送信して判別します。';
+        return;
+      }
+
+      // 2. AIエンジン未設定チェック
+      if (!isAiConfigured()) {
+        loadingBox.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+        document.getElementById('ai-error-title').textContent = 'クラウドAIエンジンが未接続です';
+        document.getElementById('ai-error-message').textContent = '実データをAIで判別するため、「AI接続設定を開く」から Google Gemini API キー（またはゼミ用中継サーバーURL）を設定してください。';
+        return;
+      }
+
+      loadingBox.classList.remove('hidden');
+
+      const systemPrompt = `あなたは日本の野鳥学・鳥類保護の専門家AIです。
+提供された写真・動画フレーム・または鳴き声音声データを注意深く観察・聴取し、日本に生息する野鳥（スズメ、ハシブトガラス、ハシボソガラス、ドバト、キジバト、ムクドリ、ヒヨドリ、ハクセキレイ、シジュウカラ、メジロ、ツバメ、カワセミ、カルガモ、アオサギ、ウグイス、シマエナガ、オオルリ、ジョウビタキ等の市街地・里山・水辺の鳥）を正確に同定してください。
+鳥以外のものが写っている場合や判別困難な場合も誠実に回答してください。
+
+必ず以下のJSONスキーマのみを純粋なJSON文字列で出力してください（Markdownのコードブロック記号は不要）:
+{
+  "birdName": "最も可能性が高い日本の鳥の標準和名（例: スズメ、ハシブトガラス）",
+  "confidence": 0から100の整数,
+  "habitat": "主な生息環境（例: 市街地・住宅街、都市公園、河川・水辺）",
+  "candidates": [
+    {"name": "第1候補の和名", "confidence": 88},
+    {"name": "第2候補の和名", "confidence": 9},
+    {"name": "第3候補の和名", "confidence": 3}
+  ],
+  "identificationReason": "羽色・くちばしの太さや形・頬や翼の模様・鳴き声のリズムなど、この種と判別した具体的根拠（日本語2文程度）",
+  "ecologyDescription": "この鳥の生態や見分け方の解説（日本語2文程度）",
+  "protectionAdvice": "この鳥を観察・保護する際の注意点や生息環境保全のアドバイス（日本語1〜2文）",
+  "recordRank": "SS, S, A, B, C のいずれか（被写体の鮮明さ・特徴の捉えやすさ・記録価値から判定）",
+  "feedbackMessage": "投稿者への温かいフィードバックと、次回さらに鮮明に記録・観察するための具体的アドバイス（日本語2〜3文）"
+}`;
+
+      try {
+        let parsedResult = null;
+
+        if (aiConfig.mode === 'gemini_direct') {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiConfig.model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: systemPrompt },
+                  {
+                    inline_data: {
+                      mime_type: currentPayloadMimeType,
+                      data: currentPayloadBase64
+                    }
+                  }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          if (!response.ok) {
+            const errBody = await response.text();
+            throw new Error(`Gemini API エラー (${response.status}): ${errBody.slice(0, 140)}`);
+          }
+
+          const json = await response.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          parsedResult = JSON.parse(cleaned);
+
+        } else {
+          // ゼミ・学校用中継サーバー経由
+          const response = await fetch(aiConfig.proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: aiConfig.model,
+              mimeType: currentPayloadMimeType,
+              base64Data: currentPayloadBase64,
+              prompt: systemPrompt
+            })
+          });
+          if (!response.ok) throw new Error(`中継サーバーエラー (${response.status})`);
+          parsedResult = await response.json();
+        }
+
+        loadingBox.classList.add('hidden');
+        displayCloudAiResult(parsedResult);
+        showToast(`クラウドAIが「${parsedResult.birdName}」と判別しました！`, 'success');
+
+      } catch (err) {
+        loadingBox.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+        document.getElementById('ai-error-title').textContent = 'AI解析通信エラーが発生しました';
+        document.getElementById('ai-error-message').textContent = `クラウドAIとの通信中にエラーが発生しました（${err.message}）。APIキーや通信環境を確認して再試行してください。`;
+      }
+    }
+
+    function displayCloudAiResult(res) {
+      lastAiResponseData = res;
+      const box = document.getElementById('ai-box');
+      box.classList.remove('hidden');
+
+      const birdName = res.birdName || '判別不能';
+      const conf = typeof res.confidence === 'number' ? res.confidence : 80;
+      const rank = ['SS', 'S', 'A', 'B', 'C'].includes(res.recordRank) ? res.recordRank : 'A';
+      currentAiRank = rank;
+
+      document.getElementById('bird-name').value = birdName;
+      document.getElementById('ai-bird-name').textContent = birdName;
+      document.getElementById('ai-confidence').textContent = `AI確信度: ${conf}%`;
+      document.getElementById('ai-habitat-tag').textContent = res.habitat || '日本の野鳥';
+      document.getElementById('ai-rank-letter').textContent = `${rank} ランク`;
+
+      document.getElementById('ai-feature-reason').innerHTML = `<strong>🔍 AI判別根拠:</strong> ${res.identificationReason || '画像・音声の特徴から同定しました。'}`;
+      document.getElementById('ai-status-desc').textContent = res.ecologyDescription || '';
+      document.getElementById('ai-protect-advice').textContent = res.protectionAdvice || '';
+      document.getElementById('ai-feedback-text').textContent = res.feedbackMessage || '';
+
+      const candBar = document.getElementById('ai-candidates-bar');
+      const candList = document.getElementById('ai-candidates-list');
+      if (Array.isArray(res.candidates) && res.candidates.length > 0) {
+        candBar.classList.remove('hidden');
+        candList.innerHTML = res.candidates.map((c, idx) => `
+          <button type="button" onclick='selectAiCandidate("${c.name}")' class="text-[11px] px-2.5 py-1 rounded-lg font-bold border transition cursor-pointer ${idx === 0 ? 'bg-forest-600 text-white border-forest-700' : 'bg-sand-50 hover:bg-forest-50 text-stone-700 border-sand-300'}">
+            ${idx === 0 ? '★ ' : ''}${c.name} (${c.confidence ?? '--'}%)
+          </button>
+        `).join('');
+      } else {
+        candBar.classList.add('hidden');
+      }
+    }
+
+    function selectAiCandidate(name) {
+      document.getElementById('bird-name').value = name;
+      document.getElementById('ai-bird-name').textContent = name;
+      showToast(`種名を「${name}」へ変更しました。`, 'info');
+    }
 
     // =========================================================================
-    // 2. 47都道府県 ＆ 主要市区町村データ（ハイブリッドジオコーディング用）
+    // 3. 47都道府県 ＆ 市区町村データ ＋ 4段階ハイブリッドジオコーディング
     // =========================================================================
     const PREFECTURE_DATA = {
-      '北海道': { lat: 43.0642, lng: 141.3469, bbox: [41.3, 139.3, 45.6, 145.9], cities: ['札幌市中央区', '札幌市北区', '札幌市南区', '函館市', '小樽市', '旭川市', '釧路市', '帯広市', '北見市', '苫小牧市', '千歳市', '斜里郡斜里町', '目梨郡羅臼町', '野付郡別海町', '釧路郡釧路町', '上川郡美瑛町'] },
-      '青森県': { lat: 40.8244, lng: 140.7400, bbox: [40.2, 139.4, 41.6, 141.7], cities: ['青森市', '弘前市', '八戸市', '十和田市', 'むつ市', '上北郡六ヶ所村'] },
-      '岩手県': { lat: 39.7036, lng: 141.1527, bbox: [38.7, 140.6, 40.5, 142.1], cities: ['盛岡市', '宮古市', '花巻市', '北上市', '一関市', '奥州市'] },
-      '宮城県': { lat: 38.2688, lng: 140.8721, bbox: [37.7, 140.2, 39.0, 141.7], cities: ['仙台市青葉区', '仙台市宮城野区', '石巻市', '気仙沼市', '登米市', '栗原市', '大崎市'] },
-      '秋田県': { lat: 39.7186, lng: 140.1024, bbox: [38.8, 139.6, 40.5, 141.0], cities: ['秋田市', '能代市', '横手市', '大館市', '男鹿市', '仙北市'] },
+      '北海道': { lat: 43.0642, lng: 141.3469, bbox: [41.3, 139.3, 45.6, 145.9], cities: ['札幌市中央区', '札幌市北区', '札幌市南区', '函館市', '小樽市', '旭川市', '釧路市', '帯広市', '苫小牧市', '斜里郡斜里町'] },
+      '青森県': { lat: 40.8244, lng: 140.7400, bbox: [40.2, 139.4, 41.6, 141.7], cities: ['青森市', '弘前市', '八戸市', '十和田市', 'むつ市'] },
+      '岩手県': { lat: 39.7036, lng: 141.1527, bbox: [38.7, 140.6, 40.5, 142.1], cities: ['盛岡市', '宮古市', '花巻市', '北上市', '一関市'] },
+      '宮城県': { lat: 38.2688, lng: 140.8721, bbox: [37.7, 140.2, 39.0, 141.7], cities: ['仙台市青葉区', '仙台市宮城野区', '石巻市', '気仙沼市', '大崎市'] },
+      '秋田県': { lat: 39.7186, lng: 140.1024, bbox: [38.8, 139.6, 40.5, 141.0], cities: ['秋田市', '能代市', '横手市', '大館市', '男鹿市'] },
       '山形県': { lat: 38.2404, lng: 140.3633, bbox: [37.7, 139.5, 39.2, 140.6], cities: ['山形市', '米沢市', '鶴岡市', '酒田市', '天童市'] },
-      '福島県': { lat: 37.7503, lng: 140.4676, bbox: [36.7, 139.1, 38.0, 141.1], cities: ['福島市', '会津若松市', '郡山市', 'いわき市', '南相馬市', '耶麻郡北塩原村'] },
-      '茨城県': { lat: 36.3418, lng: 140.4468, bbox: [35.7, 139.6, 36.9, 140.9], cities: ['水戸市', 'つくば市', '日立市', '土浦市', '鹿嶋市', '稲敷市'] },
-      '栃木県': { lat: 36.5657, lng: 139.8836, bbox: [36.1, 139.3, 37.2, 140.3], cities: ['宇都宮市', '足利市', '栃木市', '佐野市', '日光市', '那須塩原市'] },
-      '群馬県': { lat: 36.3912, lng: 139.0609, bbox: [36.0, 138.3, 37.1, 139.7], cities: ['前橋市', '高崎市', '桐生市', '伊勢崎市', '太田市', '沼田市', '吾妻郡草津町'] },
-      '埼玉県': { lat: 35.8574, lng: 139.6489, bbox: [35.7, 138.7, 36.3, 139.9], cities: ['さいたま市大宮区', 'さいたま市浦和区', '川越市', '熊谷市', '川口市', '所沢市', '秩父市', '入間市'] },
-      '千葉県': { lat: 35.6050, lng: 140.1233, bbox: [34.8, 139.7, 36.1, 140.9], cities: ['千葉市美浜区', '船橋市', '松戸市', '市川市', '柏市', '木更津市', '成田市', '我孫子市', '習志野市'] },
-      '東京都': { lat: 35.6895, lng: 139.6917, bbox: [35.4, 138.9, 35.9, 139.95], cities: ['千代田区', '中央区', '港区', '新宿区', '台東区', '江東区', '品川区', '目黒区', '大田区', '世田谷区', '渋谷区', '杉並区', '練馬区', '江戸川区', '八王子市', '立川市', '武蔵野市', '三鷹市', '調布市', '町田市', '日野市', '多摩市', '奥多摩町'] },
-      '神奈川県': { lat: 35.4478, lng: 139.6425, bbox: [35.1, 138.9, 35.7, 139.85], cities: ['横浜市中区', '横浜市青葉区', '横浜市緑区', '川崎市中原区', '川崎市多摩区', '相模原市緑区', '横須賀市', '平塚市', '鎌倉市', '藤沢市', '小田原市', '箱根町'] },
-      '新潟県': { lat: 37.9026, lng: 139.0232, bbox: [36.7, 137.6, 38.6, 140.0], cities: ['新潟市中央区', '新潟市北区', '長岡市', '上越市', '佐渡市', '妙高市'] },
-      '富山県': { lat: 36.6953, lng: 137.2113, bbox: [36.2, 136.7, 37.0, 137.8], cities: ['富山市', '高岡市', '魚津市', '氷見市', '黒部市', '中新川郡立山町'] },
-      '石川県': { lat: 36.5947, lng: 136.6256, bbox: [36.0, 136.2, 37.6, 137.4], cities: ['金沢市', '七尾市', '小松市', '輪島市', '加賀市', '羽咋市'] },
-      '福井県': { lat: 36.0652, lng: 136.2216, bbox: [35.4, 135.4, 36.3, 136.9], cities: ['福井市', '敦賀市', '小浜市', '大野市', '坂井市'] },
-      '山梨県': { lat: 35.6642, lng: 138.5684, bbox: [35.1, 138.1, 36.0, 139.2], cities: ['甲府市', '富士吉田市', '北杜市', '南アルプス市', '南都留郡富士河口湖町'] },
-      '長野県': { lat: 36.6513, lng: 138.1810, bbox: [35.1, 137.3, 37.1, 138.8], cities: ['長野市', '松本市', '上田市', '岡谷市', '飯田市', '諏訪市', '軽井沢町', '安曇野市'] },
-      '岐阜県': { lat: 35.3912, lng: 136.7223, bbox: [35.1, 136.2, 36.5, 137.7], cities: ['岐阜市', '大垣市', '高山市', '多治見市', '中津川市', '郡上市', '下呂市'] },
-      '静岡県': { lat: 34.9769, lng: 138.3831, bbox: [34.5, 137.4, 35.7, 139.2], cities: ['静岡市葵区', '浜松市中央区', '沼津市', '熱海市', '三島市', '富士宮市', '富士市', '下田市'] },
-      '愛知県': { lat: 35.1802, lng: 136.9066, bbox: [34.5, 136.6, 35.5, 137.9], cities: ['名古屋市中区', '名古屋市千種区', '名古屋市港区', '豊橋市', '岡崎市', '一宮市', '瀬戸市', '春日井市', '豊田市', '田原市'] },
-      '三重県': { lat: 34.7303, lng: 136.5086, bbox: [33.7, 135.8, 35.3, 137.0], cities: ['津市', '四日市市', '伊勢市', '松阪市', '桑名市', '鈴鹿市', '志摩市'] },
-      '滋賀県': { lat: 35.0045, lng: 135.8686, bbox: [34.7, 135.7, 35.7, 136.5], cities: ['大津市', '彦根市', '長浜市', '近江八幡市', '草津市', '高島市'] },
-      '京都府': { lat: 35.0211, lng: 135.7556, bbox: [34.7, 134.8, 35.8, 136.1], cities: ['京都市左京区', '京都市右京区', '京都市伏見区', '福知山市', '舞鶴市', '宇治市', '亀岡市'] },
-      '大阪府': { lat: 34.6863, lng: 135.5200, bbox: [34.2, 135.0, 35.05, 135.75], cities: ['大阪市中央区', '大阪市北区', '大阪市住之江区', '堺市堺区', '岸和田市', '豊中市', '吹田市', '高槻市', '枚方市', '箕面市'] },
-      '兵庫県': { lat: 34.6913, lng: 135.1830, bbox: [34.1, 134.2, 35.7, 135.5], cities: ['神戸市中央区', '神戸市北区', '姫路市', '尼崎市', '明石市', '西宮市', '芦屋市', '豊岡市', '淡路市'] },
-      '奈良県': { lat: 34.6851, lng: 135.8328, bbox: [33.8, 135.5, 34.8, 136.3], cities: ['奈良市', '大和高田市', '大和郡山市', '天理市', '橿原市', '生駒市', '吉野郡吉野町'] },
-      '和歌山県': { lat: 34.2260, lng: 135.1675, bbox: [33.4, 135.0, 34.4, 136.0], cities: ['和歌山市', '海南市', '田辺市', '新宮市', '白浜町', '那智勝浦町'] },
-      '鳥取県': { lat: 35.5039, lng: 134.2377, bbox: [35.0, 133.1, 35.65, 134.5], cities: ['鳥取市', '米子市', '倉吉市', '境港市', '西伯郡大山町'] },
-      '島根県': { lat: 35.4723, lng: 133.0505, bbox: [34.3, 131.6, 36.4, 133.4], cities: ['松江市', '浜田市', '出雲市', '益田市', '大田市', '隠岐郡隠岐の島町'] },
-      '岡山県': { lat: 34.6618, lng: 133.9344, bbox: [34.2, 133.2, 35.4, 134.45], cities: ['岡山市北区', '倉敷市', '津山市', '玉野市', '総社市', '真庭市'] },
-      '広島県': { lat: 34.3966, lng: 132.4596, bbox: [34.0, 132.0, 35.1, 133.5], cities: ['広島市中区', '広島市安佐南区', '呉市', '三原市', '尾道市', '福山市', '廿日市市'] },
-      '山口県': { lat: 34.1858, lng: 131.4714, bbox: [33.7, 130.7, 34.8, 132.4], cities: ['下関市', '宇部市', '山口市', '萩市', '防府市', '岩国市'] },
-      '徳島県': { lat: 34.0658, lng: 134.5593, bbox: [33.5, 133.6, 34.3, 134.85], cities: ['徳島市', '鳴門市', '小松島市', '阿南市', '美馬市', '三好市'] },
-      '香川県': { lat: 34.3401, lng: 134.0434, bbox: [34.0, 133.4, 34.6, 134.5], cities: ['高松市', '丸亀市', '坂出市', '善通寺市', 'さぬき市', '小豆郡小豆島町'] },
-      '愛媛県': { lat: 33.8416, lng: 132.7657, bbox: [32.8, 132.0, 34.3, 133.7], cities: ['松山市', '今治市', '宇和島市', '新居浜市', '西条市', '大洲市'] },
-      '高知県': { lat: 33.5597, lng: 133.5311, bbox: [32.7, 132.4, 33.9, 134.35], cities: ['高知市', '室戸市', '安芸市', '南国市', '四万十市', '高岡郡四万十町'] },
-      '福岡県': { lat: 33.6064, lng: 130.4181, bbox: [33.0, 130.0, 34.0, 131.2], cities: ['北九州市小倉北区', '福岡市中央区', '福岡市東区', '久留米市', '柳川市', '宗像市', '糸島市'] },
-      '佐賀県': { lat: 33.2494, lng: 130.2988, bbox: [32.9, 129.7, 33.65, 130.55], cities: ['佐賀市', '唐津市', '鳥栖市', '伊万里市', '武雄市', '鹿島市'] },
-      '長崎県': { lat: 32.7448, lng: 129.8737, bbox: [31.9, 128.5, 34.75, 130.4], cities: ['長崎市', '佐世保市', '島原市', '諫早市', '大村市', '五島市', '対馬市'] },
-      '熊本県': { lat: 32.7898, lng: 130.7417, bbox: [32.0, 129.9, 33.2, 131.35], cities: ['熊本市中央区', '八代市', '人吉市', '水俣市', '天草市', '阿蘇市'] },
-      '大分県': { lat: 33.2382, lng: 131.6126, bbox: [32.7, 130.8, 33.8, 132.1], cities: ['大分市', '別府市', '中津市', '日田市', '佐伯市', '由布市'] },
-      '宮崎県': { lat: 31.9111, lng: 131.4239, bbox: [31.3, 130.7, 32.85, 131.9], cities: ['宮崎市', '都城市', '延岡市', '日南市', '小林市', 'えびの市'] },
-      '鹿児島県': { lat: 31.5602, lng: 130.5581, bbox: [27.0, 128.3, 32.3, 131.25], cities: ['鹿児島市', '鹿屋市', '指宿市', '霧島市', '出水市', '奄美市', '熊毛郡屋久島町'] },
-      '沖縄県': { lat: 26.2124, lng: 127.6809, bbox: [24.0, 122.9, 27.9, 131.4], cities: ['那覇市', '宜野湾市', '石垣市', '浦添市', '名護市', '沖縄市', '宮古島市', '国頭郡国頭村', '八重山郡竹富町'] }
+      '福島県': { lat: 37.7503, lng: 140.4676, bbox: [36.7, 139.1, 38.0, 141.1], cities: ['福島市', '会津若松市', '郡山市', 'いわき市', '南相馬市'] },
+      '茨城県': { lat: 36.3418, lng: 140.4468, bbox: [35.7, 139.6, 36.9, 140.9], cities: ['水戸市', 'つくば市', '日立市', '土浦市', '鹿嶋市'] },
+      '栃木県': { lat: 36.5657, lng: 139.8836, bbox: [36.1, 139.3, 37.2, 140.3], cities: ['宇都宮市', '足利市', '栃木市', '日光市', '那須塩原市'] },
+      '群馬県': { lat: 36.3912, lng: 139.0609, bbox: [36.0, 138.3, 37.1, 139.7], cities: ['前橋市', '高崎市', '桐生市', '伊勢崎市', '太田市'] },
+      '埼玉県': { lat: 35.8574, lng: 139.6489, bbox: [35.7, 138.7, 36.3, 139.9], cities: ['さいたま市大宮区', '川越市', '熊谷市', '川口市', '所沢市', '秩父市'] },
+      '千葉県': { lat: 35.6050, lng: 140.1233, bbox: [34.8, 139.7, 36.1, 140.9], cities: ['千葉市美浜区', '船橋市', '松戸市', '市川市', '柏市', '木更津市', '我孫子市'] },
+      '東京都': { lat: 35.6895, lng: 139.6917, bbox: [35.4, 138.9, 35.9, 139.95], cities: ['千代田区', '中央区', '港区', '新宿区', '台東区', '江東区', '品川区', '目黒区', '大田区', '世田谷区', '渋谷区', '杉並区', '練馬区', '江戸川区', '八王子市', '立川市', '武蔵野市', '三鷹市', '調布市', '町田市', '多摩市', '奥多摩町'] },
+      '神奈川県': { lat: 35.4478, lng: 139.6425, bbox: [35.1, 138.9, 35.7, 139.85], cities: ['横浜市中区', '横浜市青葉区', '川崎市中原区', '相模原市緑区', '横須賀市', '鎌倉市', '藤沢市', '小田原市'] },
+      '新潟県': { lat: 37.9026, lng: 139.0232, bbox: [36.7, 137.6, 38.6, 140.0], cities: ['新潟市中央区', '長岡市', '上越市', '佐渡市'] },
+      '富山県': { lat: 36.6953, lng: 137.2113, bbox: [36.2, 136.7, 37.0, 137.8], cities: ['富山市', '高岡市', '魚津市', '氷見市'] },
+      '石川県': { lat: 36.5947, lng: 136.6256, bbox: [36.0, 136.2, 37.6, 137.4], cities: ['金沢市', '七尾市', '小松市', '輪島市'] },
+      '福井県': { lat: 36.0652, lng: 136.2216, bbox: [35.4, 135.4, 36.3, 136.9], cities: ['福井市', '敦賀市', '小浜市', '大野市'] },
+      '山梨県': { lat: 35.6642, lng: 138.5684, bbox: [35.1, 138.1, 36.0, 139.2], cities: ['甲府市', '富士吉田市', '北杜市', '富士河口湖町'] },
+      '長野県': { lat: 36.6513, lng: 138.1810, bbox: [35.1, 137.3, 37.1, 138.8], cities: ['長野市', '松本市', '上田市', '飯田市', '軽井沢町', '安曇野市'] },
+      '岐阜県': { lat: 35.3912, lng: 136.7223, bbox: [35.1, 136.2, 36.5, 137.7], cities: ['岐阜市', '大垣市', '高山市', '多治見市', '郡上市'] },
+      '静岡県': { lat: 34.9769, lng: 138.3831, bbox: [34.5, 137.4, 35.7, 139.2], cities: ['静岡市葵区', '浜松市中央区', '沼津市', '三島市', '富士市', '下田市'] },
+      '愛知県': { lat: 35.1802, lng: 136.9066, bbox: [34.5, 136.6, 35.5, 137.9], cities: ['名古屋市中区', '名古屋市千種区', '豊橋市', '岡崎市', '一宮市', '豊田市'] },
+      '三重県': { lat: 34.7303, lng: 136.5086, bbox: [33.7, 135.8, 35.3, 137.0], cities: ['津市', '四日市市', '伊勢市', '松阪市', '桑名市'] },
+      '滋賀県': { lat: 35.0045, lng: 135.8686, bbox: [34.7, 135.7, 35.7, 136.5], cities: ['大津市', '彦根市', '長浜市', '草津市', '高島市'] },
+      '京都府': { lat: 35.0211, lng: 135.7556, bbox: [34.7, 134.8, 35.8, 136.1], cities: ['京都市左京区', '京都市右京区', '福知山市', '舞鶴市', '宇治市'] },
+      '大阪府': { lat: 34.6863, lng: 135.5200, bbox: [34.2, 135.0, 35.05, 135.75], cities: ['大阪市中央区', '大阪市北区', '堺市堺区', '豊中市', '吹田市', '高槻市', '箕面市'] },
+      '兵庫県': { lat: 34.6913, lng: 135.1830, bbox: [34.1, 134.2, 35.7, 135.5], cities: ['神戸市中央区', '姫路市', '尼崎市', '西宮市', '豊岡市', '淡路市'] },
+      '奈良県': { lat: 34.6851, lng: 135.8328, bbox: [33.8, 135.5, 34.8, 136.3], cities: ['奈良市', '大和郡山市', '天理市', '橿原市', '生駒市'] },
+      '和歌山県': { lat: 34.2260, lng: 135.1675, bbox: [33.4, 135.0, 34.4, 136.0], cities: ['和歌山市', '田辺市', '新宮市', '白浜町'] },
+      '鳥取県': { lat: 35.5039, lng: 134.2377, bbox: [35.0, 133.1, 35.65, 134.5], cities: ['鳥取市', '米子市', '倉吉市', '境港市'] },
+      '島根県': { lat: 35.4723, lng: 133.0505, bbox: [34.3, 131.6, 36.4, 133.4], cities: ['松江市', '浜田市', '出雲市', '益田市'] },
+      '岡山県': { lat: 34.6618, lng: 133.9344, bbox: [34.2, 133.2, 35.4, 134.45], cities: ['岡山市北区', '倉敷市', '津山市', '玉野市'] },
+      '広島県': { lat: 34.3966, lng: 132.4596, bbox: [34.0, 132.0, 35.1, 133.5], cities: ['広島市中区', '呉市', '尾道市', '福山市', '廿日市市'] },
+      '山口県': { lat: 34.1858, lng: 131.4714, bbox: [33.7, 130.7, 34.8, 132.4], cities: ['下関市', '宇部市', '山口市', '萩市', '岩国市'] },
+      '徳島県': { lat: 34.0658, lng: 134.5593, bbox: [33.5, 133.6, 34.3, 134.85], cities: ['徳島市', '鳴門市', '阿南市', '三好市'] },
+      '香川県': { lat: 34.3401, lng: 134.0434, bbox: [34.0, 133.4, 34.6, 134.5], cities: ['高松市', '丸亀市', '坂出市', '小豆島町'] },
+      '愛媛県': { lat: 33.8416, lng: 132.7657, bbox: [32.8, 132.0, 34.3, 133.7], cities: ['松山市', '今治市', '宇和島市', '新居浜市'] },
+      '高知県': { lat: 33.5597, lng: 133.5311, bbox: [32.7, 132.4, 33.9, 134.35], cities: ['高知市', '室戸市', '南国市', '四万十市'] },
+      '福岡県': { lat: 33.6064, lng: 130.4181, bbox: [33.0, 130.0, 34.0, 131.2], cities: ['北九州市小倉北区', '福岡市中央区', '久留米市', '柳川市', '糸島市'] },
+      '佐賀県': { lat: 33.2494, lng: 130.2988, bbox: [32.9, 129.7, 33.65, 130.55], cities: ['佐賀市', '唐津市', '鳥栖市', '鹿島市'] },
+      '長崎県': { lat: 32.7448, lng: 129.8737, bbox: [31.9, 128.5, 34.75, 130.4], cities: ['長崎市', '佐世保市', '諫早市', '五島市', '対馬市'] },
+      '熊本県': { lat: 32.7898, lng: 130.7417, bbox: [32.0, 129.9, 33.2, 131.35], cities: ['熊本市中央区', '八代市', '水俣市', '天草市', '阿蘇市'] },
+      '大分県': { lat: 33.2382, lng: 131.6126, bbox: [32.7, 130.8, 33.8, 132.1], cities: ['大分市', '別府市', '中津市', '日田市', '佐伯市'] },
+      '宮崎県': { lat: 31.9111, lng: 131.4239, bbox: [31.3, 130.7, 32.85, 131.9], cities: ['宮崎市', '都城市', '延岡市', '日南市'] },
+      '鹿児島県': { lat: 31.5602, lng: 130.5581, bbox: [27.0, 128.3, 32.3, 131.25], cities: ['鹿児島市', '鹿屋市', '指宿市', '出水市', '奄美市', '屋久島町'] },
+      '沖縄県': { lat: 26.2124, lng: 127.6809, bbox: [24.0, 122.9, 27.9, 131.4], cities: ['那覇市', '石垣市', '名護市', '沖縄市', '宮古島市', '国頭村', '竹富町'] }
     };
 
-    // =========================================================================
-    // 3. 野鳥保護のTIPS（6つの実践ガイド）
-    // =========================================================================
     const PROTECTION_TIPS = [
-      {
-        category: 'rescue',
-        badge: 'ヒナ・救護',
-        badgeColor: 'bg-amber-100 text-amber-900',
-        icon: 'fa-egg',
-        title: '巣立ちビナを拾わない（誤認保護の防止）',
-        body: '春から初夏に地面で羽ばたいているヒナの多くは、飛ぶ練習中の「巣立ちビナ」です。近くに親鳥が見守っているため、怪我がない限り連れ帰らずその場を離れて見守りましょう。'
-      },
-      {
-        category: 'rescue',
-        badge: 'ヒナ・救護',
-        badgeColor: 'bg-rose-100 text-rose-900',
-        icon: 'fa-kit-medical',
-        title: '怪我・衰弱した野鳥を見つけたとき',
-        body: '翼が折れている・動けない個体は「怪我・衰弱（要保護）」で共有マップへ記録し、都道府県の鳥獣保護担当窓口や野生動物救護施設へ連絡してください。素手での接触は避けましょう。'
-      },
-      {
-        category: 'manner',
-        badge: '観察マナー',
-        badgeColor: 'bg-sky-100 text-sky-900',
-        icon: 'fa-binoculars',
-        title: '繁殖・営巣中の巣には近づきすぎない',
-        body: '巣の至近距離での撮影やフラッシュ使用は、親鳥が警戒して巣を放棄する原因になります。双眼鏡や望遠レンズを使い、鳥が普段通り行動できる距離を保ちましょう。'
-      },
-      {
-        category: 'manner',
-        badge: '観察マナー',
-        badgeColor: 'bg-purple-100 text-purple-900',
-        icon: 'fa-ban',
-        title: 'パンやお菓子の餌やりを控える',
-        body: '人間用のパンやスナック菓子は塩分・添加物が多く、野鳥の栄養失調や水質悪化、人慣れによる事故を引き起こします。自然の採餌環境を守ることが一番の保護です。'
-      },
-      {
-        category: 'habitat',
-        badge: '環境改善',
-        badgeColor: 'bg-emerald-100 text-emerald-900',
-        icon: 'fa-shield-halved',
-        title: '窓ガラス衝突（バードストライク）を防ぐ',
-        body: 'ガラスに空や木々が映り込むと野鳥が通り抜けようとして衝突することがあります。窓辺にレースカーテンを引く、猛禽シルエットやドットシールを貼ることで衝突を大幅に減らせます。'
-      },
-      {
-        category: 'habitat',
-        badge: '環境改善',
-        badgeColor: 'bg-teal-100 text-teal-900',
-        icon: 'fa-droplet',
-        title: '庭やベランダに安全な水場・実のなる木を',
-        body: '浅い水皿（バードバス）を猫が近づけない高い場所に設置し、こまめに水を替えると小鳥たちの貴重な水浴び・給水スポットになります。'
-      }
+      { category: 'rescue', badge: 'ヒナ・救護', badgeColor: 'bg-amber-100 text-amber-900', icon: 'fa-egg', title: '巣立ちビナを拾わない（誤認保護の防止）', body: '地面で羽ばたいているスズメやツバメのヒナの多くは飛ぶ練習中の「巣立ちビナ」です。近くに親鳥が見守っているため、怪我がない限り連れ帰らず見守りましょう。' },
+      { category: 'rescue', badge: 'ヒナ・救護', badgeColor: 'bg-rose-100 text-rose-900', icon: 'fa-kit-medical', title: '怪我・衰弱した野鳥を見つけたとき', body: '動けない個体は「怪我・衰弱（要保護）」で共有マップへ記録し、都道府県の鳥獣保護担当窓口や野生動物救護施設へ連絡してください。' },
+      { category: 'manner', badge: '観察マナー', badgeColor: 'bg-sky-100 text-sky-900', icon: 'fa-binoculars', title: '繁殖・営巣中の巣には近づきすぎない', body: '巣の至近距離での撮影やフラッシュ使用は、親鳥が警戒して巣を放棄する原因になります。双眼鏡や望遠で離れた距離から観察しましょう。' },
+      { category: 'manner', badge: '観察マナー', badgeColor: 'bg-purple-100 text-purple-900', icon: 'fa-ban', title: 'パンやお菓子の餌やりを控える', body: '人間用のパンや菓子は塩分・添加物が多く、野鳥の栄養失調やハト・カラスの過剰集中を引き起こします。自然な採餌環境を守りましょう。' },
+      { category: 'habitat', badge: '環境改善', badgeColor: 'bg-emerald-100 text-emerald-900', icon: 'fa-shield-halved', title: '窓ガラス衝突（バードストライク）を防ぐ', body: 'ガラスに空や木々が映り込むと野鳥が衝突することがあります。窓辺にレースカーテンを引く、ドットシールを貼ることで事故を減らせます。' },
+      { category: 'habitat', badge: '環境改善', badgeColor: 'bg-teal-100 text-teal-900', icon: 'fa-droplet', title: '庭やベランダに安全な水場・実のなる木を', body: '浅い水皿（バードバス）を猫が近づけない高い場所に設置しこまめに水を替えると、市街地のスズメやメジロたちの貴重な給水場になります。' }
     ];
 
-    // =========================================================================
-    // 4. 初期共有サンプルデータ（他ユーザー報告分）
-    // =========================================================================
     const INITIAL_SHARED_REPORTS = [
-      {
-        id: 'shared-101',
-        isMine: false,
-        observer: '知床自然保護レンジャー',
-        birdName: 'シマフクロウ',
-        count: 1,
-        health: '繁殖・営巣/雛（見守り）',
-        prefecture: '北海道',
-        municipality: '斜里郡斜里町',
-        locationDetail: '知床国立公園・渓流沿い',
-        lat: 44.0835,
-        lng: 145.0512,
-        time: '2026-11-26 17:40',
-        memo: '夕暮れ時に河川の浅瀬で採餌を確認。営巣エリア周辺は静かに見守り中。',
-        rank: 'S',
-        mediaType: 'image',
-        thumbUrl: ''
-      },
-      {
-        id: 'shared-102',
-        isMine: false,
-        observer: 'さっぽろ野鳥の会',
-        birdName: 'シマエナガ',
-        count: 5,
-        health: '元気・採餌中',
-        prefecture: '北海道',
-        municipality: '札幌市中央区',
-        locationDetail: '円山公園・原始林入口',
-        lat: 43.0478,
-        lng: 141.3145,
-        time: '2026-11-27 08:15',
-        memo: 'シジュウカラ・ヤマガラとの混群で枝先を活発に移動中。',
-        rank: 'SS',
-        mediaType: 'image',
-        thumbUrl: ''
-      },
-      {
-        id: 'shared-103',
-        isMine: false,
-        observer: '多摩川カワセミ調査隊',
-        birdName: 'カワセミ',
-        count: 1,
-        health: '元気・採餌中',
-        prefecture: '東京都',
-        municipality: '世田谷区',
-        locationDetail: '二子玉川・多摩川河川敷',
-        lat: 35.6085,
-        lng: 139.6238,
-        time: '2026-11-27 09:30',
-        memo: '中州の枯れ枝からダイビングして小魚を捕獲。水質良好。',
-        rank: 'S',
-        mediaType: 'image',
-        thumbUrl: ''
-      },
-      {
-        id: 'shared-104',
-        isMine: false,
-        observer: '大阪城野鳥観察クラブ',
-        birdName: 'ツバメ',
-        count: 2,
-        health: '繁殖・営巣/雛（見守り）',
-        prefecture: '大阪府',
-        municipality: '大阪市中央区',
-        locationDetail: '大阪城公園・内堀南側',
-        lat: 34.6852,
-        lng: 135.5258,
-        time: '2026-11-26 14:20',
-        memo: '堀の上空を低空飛行しながら水面の羽虫を捕食している様子を動画記録。',
-        rank: 'A',
-        mediaType: 'video',
-        thumbUrl: ''
-      },
-      {
-        id: 'shared-105',
-        isMine: false,
-        observer: '北アルプス高山鳥類調査',
-        birdName: 'オオルリ',
-        count: 2,
-        health: '元気・採餌中',
-        prefecture: '長野県',
-        municipality: '松本市',
-        locationDetail: '上高地・梓川沿い遊歩道',
-        lat: 36.2485,
-        lng: 137.6368,
-        time: '2026-11-25 10:05',
-        memo: 'カラマツの梢で澄んださえずりを確認。',
-        rank: 'A',
-        mediaType: 'audio',
-        thumbUrl: ''
-      },
-      {
-        id: 'shared-106',
-        isMine: false,
-        observer: 'やんばる野生生物保護チーム',
-        birdName: 'メジロ',
-        count: 3,
-        health: '怪我・衰弱（要保護）',
-        prefecture: '沖縄県',
-        municipality: '国頭郡国頭村',
-        locationDetail: 'やんばる森のビジターセンター付近',
-        lat: 26.7452,
-        lng: 128.2584,
-        time: '2026-11-27 10:10',
-        memo: '1羽がガラス窓衝突後で一時的にうずくまっていたため保護窓口へ連絡済み。',
-        rank: 'B',
-        mediaType: 'image',
-        thumbUrl: ''
-      }
+      { id: 'shared-101', isMine: false, observer: '世田谷バードウォッチャー', birdName: 'スズメ', count: 8, health: '元気・採餌中', prefecture: '東京都', municipality: '世田谷区', locationDetail: '砧公園・芝生広場', lat: 35.6312, lng: 139.6215, time: '2026-12-11 08:40', memo: '生け垣と芝生の間を行き来しながら、家族群で元気よく採餌中。', rank: 'S', mediaType: 'image', thumbUrl: '' },
+      { id: 'shared-102', isMine: false, observer: '上野公園自然観察サポーター', birdName: 'ハシブトガラス', count: 2, health: '元気・採餌中', prefecture: '東京都', municipality: '台東区', locationDetail: '上野恩賜公園・不忍池付近', lat: 35.7124, lng: 139.7712, time: '2026-12-11 09:15', memo: 'ケヤキの枝にとまり周囲の様子を観察。ゴミ置き場のネット管理は良好。', rank: 'A', mediaType: 'image', thumbUrl: '' },
+      { id: 'shared-103', isMine: false, observer: '多摩川カワセミ調査隊', birdName: 'カワセミ', count: 1, health: '元気・採餌中', prefecture: '東京都', municipality: '世田谷区', locationDetail: '二子玉川・多摩川河川敷', lat: 35.6085, lng: 139.6238, time: '2026-12-11 09:30', memo: '中州の枯れ枝からダイビングして小魚を捕獲。水質良好。', rank: 'S', mediaType: 'image', thumbUrl: '' },
+      { id: 'shared-104', isMine: false, observer: 'さっぽろ野鳥の会', birdName: 'シマエナガ', count: 5, health: '元気・採餌中', prefecture: '北海道', municipality: '札幌市中央区', locationDetail: '円山公園・原始林入口', lat: 43.0478, lng: 141.3145, time: '2026-12-11 08:15', memo: 'シジュウカラ・ヤマガラとの混群で枝先を活発に移動中。', rank: 'SS', mediaType: 'image', thumbUrl: '' },
+      { id: 'shared-105', isMine: false, observer: 'やんばる野生生物保護チーム', birdName: 'メジロ', count: 3, health: '怪我・衰弱（要保護）', prefecture: '沖縄県', municipality: '国頭村', locationDetail: 'やんばる森のビジターセンター付近', lat: 26.7452, lng: 128.2584, time: '2026-12-11 10:10', memo: '1羽がガラス窓衝突後で一時的にうずくまっていたため保護窓口へ連絡済み。', rank: 'B', mediaType: 'image', thumbUrl: '' }
     ];
 
-    // =========================================================================
-    // 5. アプリケーション状態管理
-    // =========================================================================
     const MY_STORAGE_KEY = 'kotorimori_my_records_v3';
     let myRecords = [];
     let sharedReports = [...INITIAL_SHARED_REPORTS];
@@ -1045,11 +1393,6 @@
     let isFallbackMapMode = false;
     let mapOwnerFilter = 'all';
 
-    let currentMediaType = 'none'; // 'none' | 'image' | 'video' | 'audio'
-    let currentThumbDataUrl = '';
-    let currentAiRank = 'A';
-    let swallowSampleAnimId = null;
-
     let mediaRecorder = null;
     let recordedChunks = [];
     let micStream = null;
@@ -1058,11 +1401,9 @@
     let speciesChartInstance = null;
     let healthChartInstance = null;
 
-    // =========================================================================
-    // 6. 初期化処理
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initAppLogo();
+      loadAiConfig();
       loadMyRecordsFromStorage();
       populatePrefectureSelect();
       setDefaultDateTime();
@@ -1070,6 +1411,9 @@
       initMainMap();
       renderProtectionTips('all');
       renderAllViews();
+
+      window.addEventListener('online', () => showToast('オンラインに復帰しました。クラウドAI判別が利用可能です。', 'success'));
+      window.addEventListener('offline', () => showToast('オフラインになりました。AI種類判別にはインターネット接続が必要です。', 'warning'));
     });
 
     function setDefaultDateTime() {
@@ -1091,7 +1435,7 @@
       try {
         localStorage.setItem(MY_STORAGE_KEY, JSON.stringify(myRecords));
       } catch (e) {
-        showToast('端末容量の上限に近づいたため、サムネイルを軽量化して保存します。', 'warning');
+        showToast('端末容量の上限に近づいています。不要な記録を整理してください。', 'warning');
       }
     }
 
@@ -1099,9 +1443,6 @@
       return [...myRecords, ...sharedReports];
     }
 
-    // =========================================================================
-    // 7. タブ切り替え
-    // =========================================================================
     function switchTab(tabName) {
       const tabs = ['observe', 'map-view', 'collection', 'analysis'];
       tabs.forEach(t => {
@@ -1116,23 +1457,17 @@
         }
       });
 
-      if (tabName === 'observe' && miniMap) {
-        setTimeout(() => miniMap.invalidateSize(), 150);
-      }
+      if (tabName === 'observe' && miniMap) setTimeout(() => miniMap.invalidateSize(), 150);
       if (tabName === 'map-view') {
         if (mainMap) setTimeout(() => mainMap.invalidateSize(), 150);
         renderMapAndSidebar();
       }
-      if (tabName === 'collection') {
-        renderMyCollection();
-      }
-      if (tabName === 'analysis') {
-        renderAnalysisCharts();
-      }
+      if (tabName === 'collection') renderMyCollection();
+      if (tabName === 'analysis') renderAnalysisCharts();
     }
 
     // =========================================================================
-    // 8. 都道府県・市区町村プルダウン ＆ 4段階ハイブリッドジオコーディング
+    // 4. 都道府県・市区町村プルダウン ＆ 4段階ハイブリッドジオコーディング
     // =========================================================================
     function populatePrefectureSelect() {
       const prefSel = document.getElementById('prefecture');
@@ -1148,10 +1483,8 @@
       const pref = document.getElementById('prefecture').value;
       const muniSel = document.getElementById('municipality');
       const manualWrap = document.getElementById('manual-city-wrapper');
-
       muniSel.innerHTML = '<option value="">指定しない（任意）</option>';
       manualWrap.classList.add('hidden');
-
       if (!pref || !PREFECTURE_DATA[pref]) return;
 
       PREFECTURE_DATA[pref].cities.forEach(city => {
@@ -1164,7 +1497,6 @@
       otherOpt.value = '__MANUAL__';
       otherOpt.textContent = '✏️ その他の市区町村を手入力する...';
       muniSel.appendChild(otherOpt);
-
       triggerMiniMapGeocode(false);
     }
 
@@ -1183,13 +1515,8 @@
     function initMiniMap() {
       if (typeof L === 'undefined') return;
       miniMap = L.map('mini-map', { zoomControl: true }).setView([36.2048, 138.2529], 5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(miniMap);
-
-      miniMap.on('click', (e) => {
-        setMiniMapPin(e.latlng.lat, e.latlng.lng, 15, '手動クリック調整済み');
-      });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(miniMap);
+      miniMap.on('click', (e) => setMiniMapPin(e.latlng.lat, e.latlng.lng, 15, '手動クリック調整済み'));
     }
 
     function setMiniMapPin(lat, lng, zoomLevel, labelText) {
@@ -1220,16 +1547,12 @@
 
     async function queryNominatim(query, pref) {
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&q=${encodeURIComponent(query)}`;
-        const res = await fetch(url, { headers: { 'Accept-Language': 'ja' } });
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&q=${encodeURIComponent(query)}`, { headers: { 'Accept-Language': 'ja' } });
         if (!res.ok) return null;
         const list = await res.json();
         for (const item of list) {
-          const lat = parseFloat(item.lat);
-          const lng = parseFloat(item.lon);
-          if (isWithinPrefBBox(lat, lng, pref)) {
-            return { lat, lng };
-          }
+          const lat = parseFloat(item.lat), lng = parseFloat(item.lon);
+          if (isWithinPrefBBox(lat, lng, pref)) return { lat, lng };
         }
       } catch (e) {}
       return null;
@@ -1237,17 +1560,13 @@
 
     async function queryGSI(query, pref) {
       try {
-        const url = `https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(query)}`;
-        const res = await fetch(url);
+        const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(query)}`);
         if (!res.ok) return null;
         const list = await res.json();
         for (const item of list) {
           if (item.geometry && Array.isArray(item.geometry.coordinates)) {
-            const lng = parseFloat(item.geometry.coordinates[0]);
-            const lat = parseFloat(item.geometry.coordinates[1]);
-            if (isWithinPrefBBox(lat, lng, pref)) {
-              return { lat, lng };
-            }
+            const lng = parseFloat(item.geometry.coordinates[0]), lat = parseFloat(item.geometry.coordinates[1]);
+            if (isWithinPrefBBox(lat, lng, pref)) return { lat, lng };
           }
         }
       } catch (e) {}
@@ -1257,15 +1576,12 @@
     async function triggerMiniMapGeocode(notifyUser) {
       const pref = document.getElementById('prefecture').value;
       if (!pref || !PREFECTURE_DATA[pref]) return;
-
       const muniSel = document.getElementById('municipality').value;
       const city = muniSel === '__MANUAL__' ? document.getElementById('manual-city').value.trim() : muniSel;
       const detail = document.getElementById('location-detail').value.trim();
 
-      const badge = document.getElementById('geocode-status-badge');
-      badge.textContent = '🔍 位置を検索中...';
+      document.getElementById('geocode-status-badge').textContent = '🔍 位置を検索中...';
 
-      // Step 1: 都道府県 + 市区町村 + 詳細場所
       if (detail) {
         const q1 = `${pref} ${city} ${detail}`.trim();
         const hit1 = (await queryNominatim(q1, pref)) || (await queryGSI(q1, pref));
@@ -1275,8 +1591,6 @@
           return;
         }
       }
-
-      // Step 2: 都道府県 + 市区町村
       if (city) {
         const q2 = `${pref}${city}`;
         const hit2 = (await queryGSI(q2, pref)) || (await queryNominatim(`${pref} ${city}`, pref));
@@ -1286,8 +1600,6 @@
           return;
         }
       }
-
-      // Step 3: 都道府県代表座標へフォールバック
       const fallback = PREFECTURE_DATA[pref];
       setMiniMapPin(fallback.lat, fallback.lng, 10, `${pref} エリア（ピンを動かして微調整可）`);
     }
@@ -1300,18 +1612,13 @@
       const btn = document.getElementById('gps-btn');
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 取得中...';
       navigator.geolocation.getCurrentPosition(
-        async (pos) => {
+        (pos) => {
           btn.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> 現在地(GPS)を自動入力';
           const { latitude, longitude } = pos.coords;
-          // 最も近い都道府県を判定
-          let nearestPref = '東京都';
-          let minDist = Infinity;
+          let nearestPref = '東京都', minDist = Infinity;
           for (const [pref, info] of Object.entries(PREFECTURE_DATA)) {
             const d = Math.hypot(info.lat - latitude, info.lng - longitude);
-            if (d < minDist) {
-              minDist = d;
-              nearestPref = pref;
-            }
+            if (d < minDist) { minDist = d; nearestPref = pref; }
           }
           document.getElementById('prefecture').value = nearestPref;
           onPrefectureChange();
@@ -1327,490 +1634,7 @@
     }
 
     // =========================================================================
-    // 9. 写真・動画・音声・マイク録音 ＆ AI解析エンジン（SS〜F＋改善助言）
-    // =========================================================================
-    function stopSwallowSampleAnimation() {
-      if (swallowSampleAnimId) {
-        cancelAnimationFrame(swallowSampleAnimId);
-        swallowSampleAnimId = null;
-      }
-    }
-
-    function clearMedia() {
-      stopSwallowSampleAnimation();
-      currentMediaType = 'none';
-      currentThumbDataUrl = '';
-      document.getElementById('media-input').value = '';
-      document.getElementById('preview-container').classList.add('hidden');
-      document.getElementById('image-preview-wrapper').classList.add('hidden');
-      document.getElementById('video-preview-wrapper').classList.add('hidden');
-      document.getElementById('audio-preview-wrapper').classList.add('hidden');
-      document.getElementById('ai-box').classList.add('hidden');
-    }
-
-    function handleFileSelect(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      stopSwallowSampleAnimation();
-
-      document.getElementById('preview-container').classList.remove('hidden');
-      document.getElementById('file-name-text').textContent = file.name;
-
-      const url = URL.createObjectURL(file);
-      if (file.type.startsWith('image/')) {
-        currentMediaType = 'image';
-        document.getElementById('file-type-icon').className = 'fa-solid fa-file-image text-forest-600';
-        document.getElementById('image-preview-wrapper').classList.remove('hidden');
-        document.getElementById('video-preview-wrapper').classList.add('hidden');
-        document.getElementById('audio-preview-wrapper').classList.add('hidden');
-
-        const img = document.getElementById('image-preview');
-        img.onload = () => analyzeImageWithCanvas(img, file.name);
-        img.src = url;
-      } else if (file.type.startsWith('video/')) {
-        currentMediaType = 'video';
-        document.getElementById('file-type-icon').className = 'fa-solid fa-file-video text-sky-600';
-        document.getElementById('image-preview-wrapper').classList.add('hidden');
-        document.getElementById('video-preview-wrapper').classList.remove('hidden');
-        document.getElementById('audio-preview-wrapper').classList.add('hidden');
-
-        const vid = document.getElementById('video-preview');
-        const cvs = document.getElementById('swallow-sample-canvas');
-        vid.classList.remove('hidden');
-        cvs.classList.add('hidden');
-        vid.src = url;
-        vid.onloadeddata = () => analyzeVideoFrames(vid, file.name);
-      } else if (file.type.startsWith('audio/')) {
-        currentMediaType = 'audio';
-        document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
-        document.getElementById('image-preview-wrapper').classList.add('hidden');
-        document.getElementById('video-preview-wrapper').classList.add('hidden');
-        document.getElementById('audio-preview-wrapper').classList.remove('hidden');
-
-        const aud = document.getElementById('audio-preview');
-        aud.src = url;
-        analyzeAudioMedia(file.name);
-      }
-    }
-
-    function analyzeImageWithCanvas(imgEl, filename) {
-      const canvas = document.createElement('canvas');
-      const w = 160;
-      const h = 120;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(imgEl, 0, 0, w, h);
-
-      try {
-        currentThumbDataUrl = canvas.toDataURL('image/jpeg', 0.78);
-      } catch (e) {
-        currentThumbDataUrl = '';
-      }
-
-      let rSum = 0, gSum = 0, bSum = 0, lumSum = 0;
-      let lumSqSum = 0;
-      const data = ctx.getImageData(0, 0, w, h).data;
-      const pixels = w * h;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        rSum += r; gSum += g; bSum += b;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        lumSum += lum;
-        lumSqSum += lum * lum;
-      }
-      const avgR = Math.round(rSum / pixels);
-      const avgG = Math.round(gSum / pixels);
-      const avgB = Math.round(bSum / pixels);
-      const avgLum = lumSum / pixels;
-      const stdLum = Math.sqrt(Math.max(0, lumSqSum / pixels - avgLum * avgLum));
-
-      const matched = matchBirdByKeywordOrColor(filename, avgR, avgG, avgB, avgLum);
-      const scores = computePhotoScores(avgR, avgG, avgB, avgLum, stdLum, matched.rarityScore, false);
-      renderAiEvaluationResult(
-        matched,
-        'image',
-        `色彩解析: RGB(${avgR}, ${avgG}, ${avgB}) / 平均輝度 ${Math.round(avgLum)}`,
-        scores
-      );
-    }
-
-    async function analyzeVideoFrames(videoEl, filename) {
-      const canvas = document.createElement('canvas');
-      const w = 160, h = 120;
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-
-      const duration = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 2;
-      const points = [0.2, 0.5, 0.8];
-      let rAll = 0, gAll = 0, bAll = 0, lumAll = 0, diffSum = 0;
-      let prevGray = null;
-
-      for (let idx = 0; idx < points.length; idx++) {
-        await new Promise(resolve => {
-          const onSeeked = () => {
-            videoEl.removeEventListener('seeked', onSeeked);
-            resolve();
-          };
-          videoEl.addEventListener('seeked', onSeeked);
-          try {
-            videoEl.currentTime = Math.min(duration * points[idx], Math.max(0, duration - 0.05));
-          } catch (e) {
-            resolve();
-          }
-          setTimeout(resolve, 400);
-        });
-
-        ctx.drawImage(videoEl, 0, 0, w, h);
-        if (idx === 1) {
-          try { currentThumbDataUrl = canvas.toDataURL('image/jpeg', 0.78); } catch (e) {}
-        }
-        const data = ctx.getImageData(0, 0, w, h).data;
-        const gray = new Float32Array(w * h);
-        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-          rAll += data[i]; gAll += data[i + 1]; bAll += data[i + 2];
-          const gVal = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          lumAll += gVal;
-          gray[p] = gVal;
-          if (prevGray) diffSum += Math.abs(gVal - prevGray[p]);
-        }
-        prevGray = gray;
-      }
-
-      const totalPx = w * h * points.length;
-      const avgR = Math.round(rAll / totalPx);
-      const avgG = Math.round(gAll / totalPx);
-      const avgB = Math.round(bAll / totalPx);
-      const avgLum = lumAll / totalPx;
-      const motionScore = Math.min(100, Math.round(62 + (diffSum / (w * h * 2)) * 1.4));
-
-      const matched = matchBirdByKeywordOrColor(filename, avgR, avgG, avgB, avgLum);
-      const scores = computePhotoScores(avgR, avgG, avgB, avgLum, 52, matched.rarityScore, true, motionScore);
-      renderAiEvaluationResult(
-        matched,
-        'video',
-        `動画3フレーム(20%/50%/80%)解析完了: RGB(${avgR}, ${avgG}, ${avgB}) / 動き捕捉度 ${motionScore}%`,
-        scores
-      );
-    }
-
-    function analyzeAudioMedia(filename) {
-      currentThumbDataUrl = '';
-      const matched = matchBirdByKeywordOrColor(filename, 110, 130, 95, 120, true);
-      document.getElementById('bird-name').value = matched.name;
-      document.getElementById('ai-box').classList.remove('hidden');
-      document.getElementById('ai-confidence').textContent = '音響一致度: 93%';
-      document.getElementById('ai-bird-name').textContent = matched.name;
-      document.getElementById('ai-photo-rank').classList.add('hidden');
-      document.getElementById('ai-photo-details').classList.add('hidden');
-      document.getElementById('ai-rgb-summary').classList.remove('hidden');
-      document.getElementById('ai-rgb-summary').textContent = '🎙️ 音響スペクトル解析: 2.8kHz〜5.4kHzの澄んださえずり波形を検出しました。';
-      document.getElementById('ai-status-desc').textContent = matched.desc;
-      document.getElementById('ai-protect-advice').textContent = matched.advice;
-    }
-
-    function matchBirdByKeywordOrColor(filename, r, g, b, lum, isAudio = false) {
-      const lower = (filename || '').toLowerCase();
-      for (const bird of BIRD_SPECIES_DB) {
-        if (bird.keywords.some(k => lower.includes(k.toLowerCase()))) {
-          return bird;
-        }
-      }
-      if (isAudio) {
-        return BIRD_SPECIES_DB.find(x => x.name === 'ウグイス') || BIRD_SPECIES_DB[0];
-      }
-      if (b > r + 28 && b > g + 10) return BIRD_SPECIES_DB.find(x => x.name === 'カワセミ');
-      if (lum > 185 && Math.abs(r - g) < 18 && Math.abs(g - b) < 18) return BIRD_SPECIES_DB.find(x => x.name === 'シマエナガ');
-      if (lum < 72) return BIRD_SPECIES_DB.find(x => x.name === 'ハシブトガラス');
-      if (r > g + 35 && g > b + 15) return BIRD_SPECIES_DB.find(x => x.name === 'オニオオハシ');
-      if (g > r + 15 && g > b + 15) return BIRD_SPECIES_DB.find(x => x.name === 'メジロ');
-      return BIRD_SPECIES_DB.find(x => x.name === 'ツバメ');
-    }
-
-    function computePhotoScores(r, g, b, lum, stdLum, rarityScore, isVideo, motionOverride = null) {
-      const brightness = Math.max(45, Math.min(98, Math.round(100 - Math.abs(lum - 132) * 0.52)));
-      const contrast = Math.max(48, Math.min(97, Math.round(45 + stdLum * 0.92)));
-      const saturation = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
-      const color = Math.max(50, Math.min(98, Math.round(58 + saturation * 0.42)));
-      const focus = Math.max(52, Math.min(97, Math.round((contrast * 0.6 + brightness * 0.4))));
-      const composition = motionOverride !== null ? motionOverride : Math.max(55, Math.min(96, Math.round((brightness + color) / 2)));
-      const rarity = rarityScore || 78;
-
-      const total = Math.round((focus + brightness + contrast + color + composition + rarity) / 6);
-      return { focus, brightness, contrast, color, composition, rarity, total };
-    }
-
-    function renderAiEvaluationResult(bird, mode, summaryText, scores) {
-      document.getElementById('bird-name').value = bird.name;
-      document.getElementById('ai-box').classList.remove('hidden');
-      document.getElementById('ai-confidence').textContent = `信頼度: ${Math.min(99, Math.max(84, scores.total + 4))}%`;
-      document.getElementById('ai-bird-name').textContent = bird.name;
-
-      document.getElementById('ai-rgb-summary').classList.remove('hidden');
-      document.getElementById('ai-rgb-summary').textContent = summaryText;
-      document.getElementById('ai-status-desc').textContent = bird.desc;
-      document.getElementById('ai-protect-advice').textContent = bird.advice;
-
-      const rankBox = document.getElementById('ai-photo-rank');
-      const detailsBox = document.getElementById('ai-photo-details');
-      rankBox.classList.remove('hidden');
-      detailsBox.classList.remove('hidden');
-      document.getElementById('ai-rank-type-label').textContent = mode === 'video' ? 'AI動画クオリティ評価' : 'AI写真クオリティ評価';
-
-      document.getElementById('score-focus').textContent = `${scores.focus}/100`;
-      document.getElementById('score-brightness').textContent = `${scores.brightness}/100`;
-      document.getElementById('score-contrast').textContent = `${scores.contrast}/100`;
-      document.getElementById('score-color').textContent = `${scores.color}/100`;
-      document.getElementById('score-composition').textContent = `${scores.composition}/100`;
-      document.getElementById('score-rarity').textContent = `${scores.rarity}/100`;
-
-      // SS〜Fランク判定
-      const t = scores.total;
-      let rank = 'C', nextRank = 'B', nextThreshold = 68, badgeClass = 'bg-stone-100 text-stone-800 border-stone-300';
-      if (t >= 90) { rank = 'SS'; nextRank = 'MAX'; nextThreshold = 100; badgeClass = 'bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-200 text-amber-950 border-amber-400'; }
-      else if (t >= 83) { rank = 'S'; nextRank = 'SS'; nextThreshold = 90; badgeClass = 'bg-amber-100 text-amber-900 border-amber-400'; }
-      else if (t >= 76) { rank = 'A'; nextRank = 'S'; nextThreshold = 83; badgeClass = 'bg-emerald-100 text-emerald-900 border-emerald-400'; }
-      else if (t >= 68) { rank = 'B'; nextRank = 'A'; nextThreshold = 76; badgeClass = 'bg-sky-100 text-sky-900 border-sky-400'; }
-      else if (t >= 58) { rank = 'C'; nextRank = 'B'; nextThreshold = 68; badgeClass = 'bg-stone-100 text-stone-800 border-stone-300'; }
-      else { rank = 'D'; nextRank = 'C'; nextThreshold = 58; badgeClass = 'bg-rose-100 text-rose-900 border-rose-300'; }
-
-      currentAiRank = rank;
-      rankBox.className = `px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center ${badgeClass}`;
-      document.getElementById('ai-rank-letter').textContent = `${rank} ランク（${t}点）`;
-
-      const gap = Math.max(1, nextThreshold - t);
-      document.getElementById('ai-next-rank-gap').textContent = rank === 'SS'
-        ? '最高峰 SSランク達成！'
-        : `あと +${gap}点で ${nextRank}ランク`;
-
-      document.getElementById('ai-rank-comment').textContent =
-        rank === 'SS' ? '図鑑の表紙レベルの素晴らしい記録です！羽の質感や環境の様子まで鮮明に捉えています。' :
-        rank === 'S' ? '非常に鮮明で魅力的な観察記録です。種類の特徴がはっきり識別できます。' :
-        rank === 'A' ? '良好な記録です！あと少し光や構図を工夫するとSランクに到達します。' :
-        '種の特徴は捉えています。下のポイントを参考に撮影するとさらに高ランクが狙えます！';
-
-      // 弱点に応じたランクアップアドバイス（最大3件）
-      const tips = [];
-      if (scores.brightness < 78) tips.push('順光（太陽を背にする向き）で撮影すると、羽毛の模様や目の輝きがより明るく鮮明に写ります。');
-      if (scores.contrast < 78) tips.push('空抜けや逆光を避け、木々の緑や水面など落ち着いた背景を選ぶと鳥の輪郭が際立ちます。');
-      if (scores.color < 78) tips.push('朝や夕方の柔らかい自然光のもとで撮影すると、喉元や翼のグラデーション色彩が豊かに記録できます。');
-      if (scores.focus < 80) tips.push(mode === 'video' ? 'スマホを両肘で固定するか手すりに添えてパン撮影すると、飛翔シーンのブレが抑えられます。' : 'シャッタースピードを速めにするか連写機能を使うと、動きのある小鳥でもピントが合いやすくなります。');
-      if (tips.length === 0) {
-        tips.push('すでに非常に高い水準です！観察メモに「採餌していた植物・虫」や「鳴き声の様子」を書き添えると調査価値がさらに高まります。');
-      }
-      const tipsList = document.getElementById('ai-rank-up-tips');
-      tipsList.innerHTML = tips.slice(0, 3).map(item => `<li>${item}</li>`).join('');
-    }
-
-    // ワンクリックサンプル試用機能
-    function loadSampleBird(type) {
-      stopSwallowSampleAnimation();
-      const presets = {
-        kingfisher: { name: 'カワセミ_清流サンプル.jpg', bg: '#1e3a5f', body: '#0284c7', belly: '#f97316', beak: '#0f172a' },
-        shimaenaga: { name: 'シマエナガ_雪の森サンプル.jpg', bg: '#e0f2fe', body: '#ffffff', belly: '#f8fafc', beak: '#1e293b' },
-        crow: { name: 'ハシブトガラス_公園サンプル.jpg', bg: '#475569', body: '#0f172a', belly: '#1e293b', beak: '#020617' },
-        toucan: { name: 'オニオオハシ_観察サンプル.jpg', bg: '#14532d', body: '#090d16', belly: '#fef08a', beak: '#ea580c' }
-      };
-      const p = presets[type] || presets.kingfisher;
-      const cvs = document.createElement('canvas');
-      cvs.width = 640; cvs.height = 360;
-      const ctx = cvs.getContext('2d');
-      ctx.fillStyle = p.bg;
-      ctx.fillRect(0, 0, 640, 360);
-      // 枝
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 12;
-      ctx.beginPath(); ctx.moveTo(120, 270); ctx.lineTo(520, 210); ctx.stroke();
-      // 鳥イラスト
-      ctx.fillStyle = p.body;
-      ctx.beginPath(); ctx.ellipse(320, 185, 68, 52, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.belly;
-      ctx.beginPath(); ctx.ellipse(330, 198, 46, 36, -0.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.body;
-      ctx.beginPath(); ctx.arc(365, 142, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.beak;
-      ctx.beginPath(); ctx.moveTo(395, 136); ctx.lineTo(445, 146); ctx.lineTo(395, 154); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(374, 136, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(375, 136, 3, 0, Math.PI * 2); ctx.fill();
-
-      const dataUrl = cvs.toDataURL('image/jpeg', 0.9);
-      currentMediaType = 'image';
-      document.getElementById('preview-container').classList.remove('hidden');
-      document.getElementById('file-name-text').textContent = p.name;
-      document.getElementById('file-type-icon').className = 'fa-solid fa-file-image text-forest-600';
-      document.getElementById('image-preview-wrapper').classList.remove('hidden');
-      document.getElementById('video-preview-wrapper').classList.add('hidden');
-      document.getElementById('audio-preview-wrapper').classList.add('hidden');
-
-      const img = document.getElementById('image-preview');
-      img.onload = () => analyzeImageWithCanvas(img, p.name);
-      img.src = dataUrl;
-      showToast(`サンプル写真「${p.name}」を読み込み、AI解析を実行しました。`, 'info');
-    }
-
-    function loadSampleSwallowVideo() {
-      stopSwallowSampleAnimation();
-      currentMediaType = 'video';
-      document.getElementById('preview-container').classList.remove('hidden');
-      document.getElementById('file-name-text').textContent = 'ツバメ_川辺の飛翔動画サンプル.mp4';
-      document.getElementById('file-type-icon').className = 'fa-solid fa-file-video text-sky-600';
-      document.getElementById('image-preview-wrapper').classList.add('hidden');
-      document.getElementById('video-preview-wrapper').classList.remove('hidden');
-      document.getElementById('audio-preview-wrapper').classList.add('hidden');
-
-      const vid = document.getElementById('video-preview');
-      const cvs = document.getElementById('swallow-sample-canvas');
-      vid.classList.add('hidden');
-      cvs.classList.remove('hidden');
-      const ctx = cvs.getContext('2d');
-      let frame = 0;
-
-      function drawSwallowFrame() {
-        frame++;
-        ctx.fillStyle = '#bae6fd';
-        ctx.fillRect(0, 0, 640, 360);
-        ctx.fillStyle = '#86efac';
-        ctx.fillRect(0, 275, 640, 85);
-
-        const x = ((frame * 3.2) % 720) - 40;
-        const y = 140 + Math.sin(frame * 0.08) * 28;
-        const flap = Math.sin(frame * 0.28) * 26;
-
-        // 燕の燕尾
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(x - 24, y);
-        ctx.lineTo(x - 64, y - 14);
-        ctx.lineTo(x - 44, y + 2);
-        ctx.lineTo(x - 62, y + 18);
-        ctx.closePath();
-        ctx.fill();
-
-        // 胴体・白いお腹・赤茶の喉
-        ctx.beginPath(); ctx.ellipse(x, y, 26, 13, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.ellipse(x + 2, y + 5, 19, 7, 0, 0, Math.PI); ctx.fill();
-        ctx.fillStyle = '#ea580c';
-        ctx.beginPath(); ctx.arc(x + 22, y + 1, 8, 0, Math.PI * 2); ctx.fill();
-
-        // 羽ばたく翼
-        ctx.fillStyle = '#1d4ed8';
-        ctx.beginPath();
-        ctx.moveTo(x - 4, y - 4);
-        ctx.quadraticCurveTo(x - 12, y - 42 + flap, x - 34, y - 34 + flap);
-        ctx.lineTo(x + 8, y - 4);
-        ctx.fill();
-
-        if (frame === 15) {
-          try { currentThumbDataUrl = cvs.toDataURL('image/jpeg', 0.78); } catch (e) {}
-        }
-        swallowSampleAnimId = requestAnimationFrame(drawSwallowFrame);
-      }
-      drawSwallowFrame();
-
-      const swallowBird = BIRD_SPECIES_DB.find(b => b.name === 'ツバメ');
-      const scores = { focus: 86, brightness: 91, contrast: 84, color: 85, composition: 92, rarity: 76, total: 86 };
-      renderAiEvaluationResult(
-        swallowBird,
-        'video',
-        '動画3フレーム(20%/50%/80%)解析完了: RGB(132, 196, 224) / 動き捕捉度 92%',
-        scores
-      );
-      showToast('ツバメの飛翔動画サンプルをAI解析しました！', 'info');
-    }
-
-    function playSampleBirdAudio() {
-      stopSwallowSampleAnimation();
-      currentMediaType = 'audio';
-      document.getElementById('preview-container').classList.remove('hidden');
-      document.getElementById('file-name-text').textContent = 'ウグイス_春のさえずりサンプル.wav';
-      document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
-      document.getElementById('image-preview-wrapper').classList.add('hidden');
-      document.getElementById('video-preview-wrapper').classList.add('hidden');
-      document.getElementById('audio-preview-wrapper').classList.remove('hidden');
-
-      analyzeAudioMedia('ウグイス_春のさえずりサンプル.wav');
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const actx = new AudioCtx();
-        const notes = [
-          { f: 1760, t: 0, d: 0.35 },
-          { f: 2349, t: 0.42, d: 0.14 },
-          { f: 2637, t: 0.58, d: 0.14 },
-          { f: 2093, t: 0.75, d: 0.25 }
-        ];
-        notes.forEach(n => {
-          const osc = actx.createOscillator();
-          const gain = actx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(n.f, actx.currentTime + n.t);
-          gain.gain.setValueAtTime(0.12, actx.currentTime + n.t);
-          gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + n.t + n.d);
-          osc.connect(gain);
-          gain.connect(actx.destination);
-          osc.start(actx.currentTime + n.t);
-          osc.stop(actx.currentTime + n.t + n.d);
-        });
-      } catch (e) {}
-      showToast('ウグイスの鳴き声サンプルを再生・AI音響解析しました。', 'info');
-    }
-
-    async function toggleMicRecording() {
-      const btn = document.getElementById('mic-record-btn');
-      const label = document.getElementById('mic-record-label');
-      const meterWrap = document.getElementById('mic-level-bar-wrap');
-      const meterBar = document.getElementById('mic-level-bar');
-
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        clearInterval(micMeterInterval);
-        meterWrap.classList.add('hidden');
-        btn.className = 'text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
-        label.textContent = 'マイク録音開始';
-        return;
-      }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast('このブラウザではマイク録音を利用できません。音声ファイルを選択してください。', 'warning');
-        return;
-      }
-
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(micStream);
-        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
-          const url = URL.createObjectURL(blob);
-          currentMediaType = 'audio';
-          document.getElementById('preview-container').classList.remove('hidden');
-          document.getElementById('file-name-text').textContent = '現場録音_野鳥のさえずり.webm';
-          document.getElementById('file-type-icon').className = 'fa-solid fa-file-audio text-amberbrand-600';
-          document.getElementById('image-preview-wrapper').classList.add('hidden');
-          document.getElementById('video-preview-wrapper').classList.add('hidden');
-          document.getElementById('audio-preview-wrapper').classList.remove('hidden');
-          document.getElementById('audio-preview').src = url;
-          analyzeAudioMedia('現場録音_ウグイス_さえずり.webm');
-          micStream.getTracks().forEach(t => t.stop());
-          showToast('録音を完了し、AI音響解析を実行しました！', 'success');
-        };
-        mediaRecorder.start();
-        btn.className = 'text-xs bg-stone-800 hover:bg-stone-900 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
-        label.textContent = '録音停止・AI解析';
-        meterWrap.classList.remove('hidden');
-        micMeterInterval = setInterval(() => {
-          meterBar.style.width = `${20 + Math.floor(Math.random() * 75)}%`;
-        }, 120);
-      } catch (e) {
-        showToast('マイクへのアクセスが許可されませんでした。', 'error');
-      }
-    }
-
-    // =========================================================================
-    // 10. 観察データの保存（マイ図鑑 ＆ 共有マップ同時反映）
+    // 5. 観察データの保存（マイ図鑑 ＆ 共有マップ同時反映）
     // =========================================================================
     async function saveObservation(event) {
       event.preventDefault();
@@ -1819,7 +1643,6 @@
         showToast('都道府県を選択してください。', 'error');
         return;
       }
-
       if (!document.getElementById('lat').value || !document.getElementById('lng').value) {
         await triggerMiniMapGeocode(false);
       }
@@ -1844,7 +1667,8 @@
         memo: document.getElementById('obs-memo').value.trim() || '観察記録を登録しました。',
         rank: currentMediaType !== 'none' ? currentAiRank : 'A',
         mediaType: currentMediaType,
-        thumbUrl: currentThumbDataUrl
+        thumbUrl: currentThumbDataUrl,
+        aiFeedback: lastAiResponseData ? lastAiResponseData.feedbackMessage : ''
       };
 
       myRecords.unshift(record);
@@ -1857,7 +1681,7 @@
     }
 
     // =========================================================================
-    // 11. 共有マップ（Leaflet + 日本イラストマップ切替）
+    // 6. 共有マップ・マイ図鑑・分析チャート描画
     // =========================================================================
     function initMainMap() {
       if (typeof L === 'undefined') {
@@ -1866,10 +1690,7 @@
         return;
       }
       mainMap = L.map('map').setView([36.5, 137.8], 5);
-      const tile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(mainMap);
-
+      const tile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(mainMap);
       let errorCount = 0;
       tile.on('tileerror', () => {
         errorCount++;
@@ -1880,7 +1701,6 @@
           renderFallbackSvgPins();
         }
       });
-
       mainMarkersLayer = L.layerGroup().addTo(mainMap);
     }
 
@@ -1931,41 +1751,35 @@
       const records = getFilteredMapRecords();
       document.getElementById('shared-count-badge').textContent = `${records.length}件`;
 
-      // サイドバー一覧
       const listEl = document.getElementById('shared-list');
-      if (records.length === 0) {
-        listEl.innerHTML = '<div class="p-6 text-center text-xs text-stone-400">条件に一致する観察データがありません。</div>';
-      } else {
-        listEl.innerHTML = records.map(r => {
-          const color = getHealthPinColor(r.health);
-          const place = [r.prefecture, r.municipality, r.locationDetail].filter(Boolean).join(' ');
-          return `
-            <div onclick='focusMapOnRecordById("${r.id}")' class="p-2.5 rounded-xl hover:bg-forest-50 border border-transparent hover:border-forest-200 transition cursor-pointer flex items-start gap-2.5">
-              <div class="w-11 h-11 rounded-xl bg-sand-200 overflow-hidden shrink-0 flex items-center justify-center border border-sand-300">
-                ${r.thumbUrl
-                  ? `<img src="${r.thumbUrl}" class="w-full h-full object-cover" alt="${r.birdName}">`
-                  : `<i class="fa-solid ${r.mediaType === 'audio' ? 'fa-volume-high text-amberbrand-600' : r.mediaType === 'video' ? 'fa-film text-sky-600' : 'fa-dove text-forest-600'} text-base"></i>`
-                }
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="font-extrabold text-xs text-stone-900 truncate">${r.birdName} (${r.count}羽)</span>
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+      listEl.innerHTML = records.length === 0
+        ? '<div class="p-6 text-center text-xs text-stone-400">条件に一致する観察データがありません。</div>'
+        : records.map(r => {
+            const color = getHealthPinColor(r.health);
+            const place = [r.prefecture, r.municipality, r.locationDetail].filter(Boolean).join(' ');
+            return `
+              <div onclick='focusMapOnRecordById("${r.id}")' class="p-2.5 rounded-xl hover:bg-forest-50 border border-transparent hover:border-forest-200 transition cursor-pointer flex items-start gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-sand-200 overflow-hidden shrink-0 flex items-center justify-center border border-sand-300">
+                  ${r.thumbUrl
+                    ? `<img src="${r.thumbUrl}" class="w-full h-full object-cover" alt="${r.birdName}">`
+                    : `<i class="fa-solid ${r.mediaType === 'audio' ? 'fa-volume-high text-amberbrand-600' : r.mediaType === 'video' ? 'fa-film text-sky-600' : 'fa-dove text-forest-600'} text-base"></i>`
+                  }
                 </div>
-                <div class="text-[11px] text-forest-700 font-semibold truncate mt-0.5">
-                  <i class="fa-solid fa-location-dot text-[10px]"></i> ${place}
-                </div>
-                <div class="flex items-center justify-between text-[10px] text-stone-500 mt-1">
-                  <span class="truncate">${r.isMine ? '⭐ あなた' : r.observer}</span>
-                  <span>${r.time}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-extrabold text-xs text-stone-900 truncate">${r.birdName} (${r.count}羽)</span>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}"></span>
+                  </div>
+                  <div class="text-[11px] text-forest-700 font-semibold truncate mt-0.5"><i class="fa-solid fa-location-dot text-[10px]"></i> ${place}</div>
+                  <div class="flex items-center justify-between text-[10px] text-stone-500 mt-1">
+                    <span class="truncate">${r.isMine ? '⭐ あなた' : r.observer}</span>
+                    <span>${r.time}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('');
 
-      // Leaflet ピン描画
       if (mainMap && mainMarkersLayer) {
         mainMarkersLayer.clearLayers();
         records.forEach(r => {
@@ -1994,10 +1808,7 @@
           L.marker([r.lat, r.lng], { icon }).bindPopup(popupHtml).addTo(mainMarkersLayer);
         });
       }
-
-      if (isFallbackMapMode) {
-        renderFallbackSvgPins();
-      }
+      if (isFallbackMapMode) renderFallbackSvgPins();
     }
 
     function renderFallbackSvgPins() {
@@ -2005,7 +1816,6 @@
       if (!layer) return;
       const records = getFilteredMapRecords();
       layer.innerHTML = records.map(r => {
-        // 日本付近(緯度24〜45.5, 経度123〜146)をSVG座標へ線形マッピング
         const x = Math.max(60, Math.min(740, ((r.lng - 122.5) / 24.0) * 680 + 60));
         const y = Math.max(50, Math.min(650, ((46.0 - r.lat) / 22.0) * 600 + 50));
         const color = getHealthPinColor(r.health);
@@ -2024,50 +1834,35 @@
     }
 
     function focusMapOnRecord(rec) {
-      if (mainMap && !isFallbackMapMode) {
-        mainMap.setView([rec.lat, rec.lng], 13);
-      } else {
-        openDetailModal(rec);
-      }
+      if (mainMap && !isFallbackMapMode) mainMap.setView([rec.lat, rec.lng], 13);
+      else openDetailModal(rec);
     }
 
     function simulateIncomingSharedReport() {
       const candidates = [
-        { observer: '渡良瀬遊水地ウォッチャー', birdName: 'チュウヒ', count: 1, health: '元気・採餌中', prefecture: '栃木県', municipality: '栃木市', locationDetail: '渡良瀬遊水地・ヨシ原', lat: 36.245, lng: 139.675, memo: 'ヨシ原の上空をゆっくり旋回しながら採餌中。', rank: 'S' },
-        { observer: '東京港野鳥公園レンジャー', birdName: 'アオサギ', count: 2, health: '元気・採餌中', prefecture: '東京都', municipality: '大田区', locationDetail: '東京港野鳥公園・潮入りの池', lat: 35.584, lng: 139.761, memo: '干潟の浅瀬で小魚を狙って静止中。', rank: 'A' },
+        { observer: '新宿御苑ウォッチャー', birdName: 'ドバト', count: 6, health: '元気・採餌中', prefecture: '東京都', municipality: '新宿区', locationDetail: '新宿御苑・芝生広場', lat: 35.6852, lng: 139.7101, memo: '木陰の芝生で群れになって採餌中。', rank: 'A' },
+        { observer: '横浜港バードウォッチ会', birdName: 'ハクセキレイ', count: 2, health: '元気・採餌中', prefecture: '神奈川県', municipality: '横浜市中区', locationDetail: '山下公園・海沿い遊歩道', lat: 35.4458, lng: 139.6496, memo: '尾羽を上下に振りながら軽快に歩いています。', rank: 'S' },
         { observer: '琵琶湖水鳥保護ネット', birdName: 'カルガモ', count: 6, health: '繁殖・営巣/雛（見守り）', prefecture: '滋賀県', municipality: '大津市', locationDetail: '琵琶湖岸・なぎさ公園', lat: 35.008, lng: 135.882, memo: '親鳥と5羽のヒナが水草の間を泳いでいます。', rank: 'S' }
       ];
       const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-      const newShared = {
-        ...pick,
-        id: 'shared-live-' + Date.now(),
-        isMine: false,
-        time: nowStr,
-        mediaType: 'image',
-        thumbUrl: ''
-      };
+      const newShared = { ...pick, id: 'shared-live-' + Date.now(), isMine: false, time: new Date().toISOString().slice(0, 16).replace('T', ' '), mediaType: 'image', thumbUrl: '' };
       sharedReports.unshift(newShared);
       renderAllViews();
       focusMapOnRecord(newShared);
       showToast(`【新着共有】${newShared.observer}さんから「${newShared.birdName}（${newShared.prefecture}）」が届きました！`, 'info');
     }
 
-    // =========================================================================
-    // 12. マイ図鑑（一覧・詳細モーダル・CSV/JSON出力・リセット）
-    // =========================================================================
     function renderMyCollection() {
       document.getElementById('my-collection-count').textContent = `登録数: ${myRecords.length}件`;
       const grid = document.getElementById('my-collection-grid');
+      const currentSavedLogo = localStorage.getItem(CUSTOM_LOGO_STORAGE_KEY) || '';
 
       if (myRecords.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-sand-300 space-y-3">
-            <div class="w-14 h-14 rounded-full bg-forest-50 text-forest-600 flex items-center justify-center mx-auto text-2xl">
-              <i class="fa-solid fa-feather"></i>
-            </div>
+            <div class="w-14 h-14 rounded-full bg-forest-50 text-forest-600 flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-feather"></i></div>
             <p class="font-bold text-stone-700 text-sm">まだマイ図鑑に観察記録が登録されていません</p>
-            <p class="text-xs text-stone-500">「1. 観察・AI解析＆登録」タブから野鳥の写真・動画・鳴き声を登録すると、あなただけの図鑑が作成されます。</p>
+            <p class="text-xs text-stone-500">「1. 観察・AI判別＆登録」タブから野鳥の写真・動画・鳴き声を登録すると、あなただけの図鑑が作成され個人アイコンにも設定できます。</p>
             <button type="button" onclick="switchTab('observe')" class="px-4 py-2 bg-forest-600 text-white rounded-xl text-xs font-bold cursor-pointer">観察記録を作成する</button>
           </div>
         `;
@@ -2076,17 +1871,18 @@
 
       grid.innerHTML = myRecords.map(r => {
         const place = [r.prefecture, r.municipality, r.locationDetail].filter(Boolean).join(' ');
+        const hasPhoto = Boolean(r.thumbUrl && r.thumbUrl.startsWith('data:image'));
+        const isCurrentIcon = hasPhoto && currentSavedLogo === r.thumbUrl;
+
         return `
-          <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-sand-300 flex flex-col hover:shadow-md transition">
+          <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${isCurrentIcon ? 'border-amberbrand-500 ring-2 ring-amberbrand-500/30' : 'border-sand-300'} flex flex-col hover:shadow-md transition">
             <div class="aspect-video bg-sand-200 relative overflow-hidden flex items-center justify-center">
-              ${r.thumbUrl
+              ${hasPhoto
                 ? `<img src="${r.thumbUrl}" alt="${r.birdName}" class="w-full h-full object-cover">`
                 : `<div class="text-center text-forest-700 space-y-1"><i class="fa-solid ${r.mediaType === 'audio' ? 'fa-waveform-lines' : 'fa-dove'} text-3xl"></i><span class="block text-[10px] font-bold">${r.mediaType === 'audio' ? '鳴き声音声記録' : '観察テキスト記録'}</span></div>`
               }
-              <span class="absolute top-2.5 right-2.5 bg-amberbrand-500 text-stone-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow">
-                ${r.rank} ランク
-              </span>
-              ${r.mediaType === 'video' ? '<span class="absolute top-2.5 left-2.5 bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🎬 動画</span>' : ''}
+              <span class="absolute top-2.5 right-2.5 bg-amberbrand-500 text-stone-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow">${r.rank} ランク</span>
+              ${isCurrentIcon ? '<span class="absolute top-2.5 left-2.5 bg-forest-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow"><i class="fa-solid fa-star text-amberbrand-500 mr-1"></i>現在の個人アイコン</span>' : ''}
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div>
@@ -2098,9 +1894,17 @@
                 <p class="text-[11px] text-stone-500 mt-0.5">🕒 ${r.time} ｜ ${r.health}</p>
                 <p class="text-xs text-stone-600 mt-2 line-clamp-2 bg-sand-50 p-2 rounded-lg border border-sand-200">${r.memo}</p>
               </div>
-              <div class="flex items-center justify-between pt-2 border-t border-sand-200">
-                <button type="button" onclick='openDetailModalById("${r.id}")' class="text-xs font-bold text-forest-700 hover:underline cursor-pointer">詳細を見る</button>
-                <button type="button" onclick='deleteMyRecord("${r.id}")' class="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer"><i class="fa-solid fa-trash-can"></i> 削除</button>
+              <div class="space-y-2 pt-2 border-t border-sand-200">
+                ${hasPhoto ? `
+                  <button type="button" onclick='setLogoFromMyRecord("${r.id}")' class="w-full py-1.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${isCurrentIcon ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200'}">
+                    <i class="fa-solid fa-star text-amberbrand-600"></i>
+                    <span>${isCurrentIcon ? '個人アイコンに設定中' : 'この写真を個人アイコンに設定'}</span>
+                  </button>
+                ` : ''}
+                <div class="flex items-center justify-between">
+                  <button type="button" onclick='openDetailModalById("${r.id}")' class="text-xs font-bold text-forest-700 hover:underline cursor-pointer">詳細を見る</button>
+                  <button type="button" onclick='deleteMyRecord("${r.id}")' class="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer"><i class="fa-solid fa-trash-can"></i> 削除</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2115,8 +1919,9 @@
 
     function openDetailModal(rec) {
       const place = [rec.prefecture, rec.municipality, rec.locationDetail].filter(Boolean).join(' ');
+      const hasPhoto = Boolean(rec.thumbUrl && rec.thumbUrl.startsWith('data:image'));
       document.getElementById('detail-modal-body').innerHTML = `
-        ${rec.thumbUrl ? `<img src="${rec.thumbUrl}" class="w-full h-48 object-cover rounded-xl border border-sand-300">` : ''}
+        ${hasPhoto ? `<img src="${rec.thumbUrl}" class="w-full h-48 object-cover rounded-xl border border-sand-300">` : ''}
         <div class="flex items-center justify-between">
           <h4 class="text-lg font-extrabold text-stone-900">${rec.birdName}（${rec.count}羽）</h4>
           <span class="text-xs font-extrabold bg-amber-100 text-amber-900 px-3 py-1 rounded-full border border-amber-300">${rec.rank} ランク</span>
@@ -2129,6 +1934,12 @@
           <div><strong class="text-stone-600">投稿者:</strong> ${rec.isMine ? 'あなた' : rec.observer}</div>
         </div>
         <div class="text-xs text-stone-700 leading-relaxed bg-white p-3 rounded-xl border border-sand-300">${rec.memo}</div>
+        ${rec.aiFeedback ? `<div class="text-xs text-sky-950 bg-sky-50 p-3 rounded-xl border border-sky-200"><strong>AIフィードバック:</strong> ${rec.aiFeedback}</div>` : ''}
+        ${rec.isMine && hasPhoto ? `
+          <button type="button" onclick='closeDetailModal(); setLogoFromMyRecord("${rec.id}")' class="w-full py-2.5 bg-forest-600 hover:bg-forest-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-star text-amberbrand-500"></i> この写真を個人アイコンに設定する
+          </button>
+        ` : ''}
       `;
       document.getElementById('record-detail-modal').classList.remove('hidden');
     }
@@ -2150,7 +1961,7 @@
         return;
       }
       document.getElementById('confirm-modal-title').textContent = 'マイ図鑑のリセット確認';
-      document.getElementById('confirm-modal-message').textContent = '端末に保存されているあなたの観察記録をすべて削除しますか？（他のユーザーの共有マップデータは消えません）';
+      document.getElementById('confirm-modal-message').textContent = '端末に保存されているあなたの観察記録をすべて削除しますか？';
       document.getElementById('confirm-modal-ok').onclick = () => {
         myRecords = [];
         saveMyRecordsToStorage();
@@ -2166,37 +1977,24 @@
     }
 
     function exportCollectionCSV() {
-      if (myRecords.length === 0) {
-        showToast('書き出すデータがありません。', 'warning');
-        return;
-      }
+      if (myRecords.length === 0) { showToast('書き出すデータがありません。', 'warning'); return; }
       const headers = ['ID', '種名', '個体数', '観察状況', '都道府県', '市区町村', '詳細場所', '緯度', '経度', '発見日時', 'ランク', '観察メモ'];
       const rows = myRecords.map(r => [r.id, r.birdName, r.count, r.health, r.prefecture, r.municipality, r.locationDetail, r.lat, r.lng, r.time, r.rank, `"${(r.memo || '').replace(/"/g, '""')}"`].join(','));
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'kotorimori_collection.csv');
+      triggerDownload(new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }), 'kotorimori_collection.csv');
     }
 
     function exportCollectionJSON() {
-      if (myRecords.length === 0) {
-        showToast('書き出すデータがありません。', 'warning');
-        return;
-      }
-      const json = JSON.stringify(myRecords, null, 2);
-      triggerDownload(new Blob([json], { type: 'application/json' }), 'kotorimori_collection.json');
+      if (myRecords.length === 0) { showToast('書き出すデータがありません。', 'warning'); return; }
+      triggerDownload(new Blob([JSON.stringify(myRecords, null, 2)], { type: 'application/json' }), 'kotorimori_collection.json');
     }
 
     function triggerDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
 
-    // =========================================================================
-    // 13. 保護・生息分析（Chart.js ＆ 野鳥保護のTIPS）
-    // =========================================================================
     function renderProtectionTips(category) {
       const grid = document.getElementById('protection-tips-grid');
       const filtered = category === 'all' ? PROTECTION_TIPS : PROTECTION_TIPS.filter(t => t.category === category);
@@ -2216,21 +2014,14 @@
       document.querySelectorAll('.tip-filter-btn').forEach(b => {
         b.className = 'tip-filter-btn px-3 py-1.5 rounded-xl bg-sand-100 text-stone-700 hover:bg-sand-200 cursor-pointer';
       });
-      if (btnEl) {
-        btnEl.className = 'tip-filter-btn px-3 py-1.5 rounded-xl bg-forest-600 text-white cursor-pointer';
-      }
+      if (btnEl) btnEl.className = 'tip-filter-btn px-3 py-1.5 rounded-xl bg-forest-600 text-white cursor-pointer';
       renderProtectionTips(category);
     }
 
     function renderAnalysisCharts() {
       const all = getAllCombinedRecords();
       const speciesMap = {};
-      const healthMap = {
-        '元気・採餌中': 0,
-        '繁殖・営巣/雛（見守り）': 0,
-        '怪我・衰弱（要保護）': 0,
-        '環境悪化・危険箇所': 0
-      };
+      const healthMap = { '元気・採餌中': 0, '繁殖・営巣/雛（見守り）': 0, '怪我・衰弱（要保護）': 0, '環境悪化・危険箇所': 0 };
 
       all.forEach(r => {
         speciesMap[r.birdName] = (speciesMap[r.birdName] || 0) + (r.count || 1);
@@ -2243,7 +2034,6 @@
       document.getElementById('kpi-alert-count').textContent = `${healthMap['怪我・衰弱（要保護）'] + healthMap['環境悪化・危険箇所']} 件`;
 
       if (typeof Chart === 'undefined') return;
-
       const sortedSpecies = Object.entries(speciesMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
       const sCtx = document.getElementById('speciesChart');
       if (speciesChartInstance) speciesChartInstance.destroy();
@@ -2251,12 +2041,7 @@
         type: 'bar',
         data: {
           labels: sortedSpecies.map(x => x[0]),
-          datasets: [{
-            label: '確認個体数（羽）',
-            data: sortedSpecies.map(x => x[1]),
-            backgroundColor: '#2d6a4f',
-            borderRadius: 8
-          }]
+          datasets: [{ label: '確認個体数（羽）', data: sortedSpecies.map(x => x[1]), backgroundColor: '#2d6a4f', borderRadius: 8 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
@@ -2267,10 +2052,7 @@
         type: 'doughnut',
         data: {
           labels: Object.keys(healthMap),
-          datasets: [{
-            data: Object.values(healthMap),
-            backgroundColor: ['#059669', '#f59e0b', '#e11d48', '#9333ea']
-          }]
+          datasets: [{ data: Object.values(healthMap), backgroundColor: ['#059669', '#f59e0b', '#e11d48', '#9333ea'] }]
         },
         options: { responsive: true, maintainAspectRatio: false }
       });
@@ -2282,9 +2064,6 @@
       renderAnalysisCharts();
     }
 
-    // =========================================================================
-    // 14. トースト通知
-    // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -2297,10 +2076,7 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
       el.innerHTML = `<i class="fa-solid fa-feather-pointed"></i><span>${message}</span>`;
       container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3600);
     }
   </script>
 </body>
