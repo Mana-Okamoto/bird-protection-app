@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ことりもり - クラウドAIとみんなでつくる、やさしい野鳥観察・保護マップ</title>
-  <link id="app-favicon" rel="icon" href="ことりもり ロゴ_3.jpg" type="image/jpeg">
+  <title>ことりもり - 無料AIとみんなでつくる、やさしい野鳥観察・保護マップ</title>
+  <link id="app-favicon" rel="icon" href="" type="image/svg+xml">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -83,21 +83,20 @@
 <body class="min-h-full flex flex-col bg-sand-100 text-stone-800 font-sans antialiased selection:bg-forest-100">
 
   <!-- ===================================================================== -->
-  <!-- ヘッダー（ことりもり・個人アイコン・AIエンジン設定・4タブナビ）       -->
+  <!-- ヘッダー（設定入力不要・誰でも即無料版Gemini AI判別稼働）           -->
   <!-- ===================================================================== -->
   <header class="bg-gradient-to-r from-forest-800 via-forest-700 to-sage-700 text-white shadow-md sticky top-0 z-50 border-b border-forest-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col xl:flex-row items-center justify-between gap-3">
       
-      <!-- 左側: 個人カスタマイズ可能なアイコン ＋ タイトル ＋ AI接続ステータス -->
+      <!-- 左側: 個人カスタマイズ可能なアイコン ＋ タイトル ＋ 稼働バッジ -->
       <div class="flex items-center justify-between w-full xl:w-auto">
         <div class="kotorimori-logo-wrap flex items-center gap-3.5 select-none">
           <div class="relative group cursor-pointer shrink-0" onclick="openLogoPickerModal()" title="クリックしてマイ図鑑の写真や好きな画像に個人アイコンを変更できます">
             <img
               id="app-logo-img"
-              src="ことりもり ロゴ_3.jpg"
+              src=""
               alt="ことりもり ロゴアイコン"
-              onerror="handleLogoLoadError(this)"
-              class="kotorimori-logo-img w-[66px] h-[66px] rounded-2xl object-cover shadow-lg border-2 border-white/90 bg-sky-100"
+              class="kotorimori-logo-img w-[64px] h-[64px] rounded-2xl object-cover shadow-lg border-2 border-white/90 bg-sky-100"
             />
             <span class="absolute -bottom-1 -right-1 bg-amberbrand-500 text-stone-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow border border-white opacity-95 group-hover:scale-110 transition">
               <i class="fa-solid fa-pen"></i>
@@ -107,14 +106,14 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 onclick="switchTab('observe')" class="font-extrabold text-xl sm:text-2xl tracking-wider text-white cursor-pointer">ことりもり</h1>
-              <button type="button" onclick="openAiSettingsModal()" id="ai-connection-pill" class="text-[10px] font-extrabold bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer">
-                <i class="fa-solid fa-plug-circle-exclamation"></i> <span>AIエンジン未接続（クリックで設定）</span>
-              </button>
-              <button type="button" onclick="openLogoPickerModal()" class="text-[10px] bg-white/15 hover:bg-white/25 text-white px-2 py-0.5 rounded-md border border-white/30 transition cursor-pointer flex items-center gap-1">
-                <i class="fa-solid fa-images"></i> アイコン変更
+              <span id="ai-ready-badge" class="text-[10px] font-extrabold bg-emerald-400 text-stone-950 px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1">
+                <i class="fa-solid fa-sparkles"></i> 無料版 Gemini AI 判別稼働中
+              </span>
+              <button type="button" onclick="openLogoPickerModal()" class="text-[10px] bg-white/15 hover:bg-white/25 text-white px-2.5 py-0.5 rounded-md border border-white/30 transition cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-images"></i> 個人アイコン変更
               </button>
             </div>
-            <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">マルチモーダルAIとみんなでつくる、やさしい野鳥観察・保護マップ</p>
+            <p class="text-[11px] sm:text-xs text-sky-100 mt-0.5">登録・APIキー入力不要！無料版Geminiとみんなでつくる野鳥観察・保護マップ</p>
           </div>
         </div>
       </div>
@@ -145,65 +144,6 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-[9999] space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
   <!-- ===================================================================== -->
-  <!-- クラウドAIエンジン設定モーダル（端末の localStorage にのみ安全保存）  -->
-  <!-- ===================================================================== -->
-  <div id="ai-settings-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-sand-300 flex flex-col">
-      <div class="px-5 py-3.5 bg-forest-700 text-white flex items-center justify-between">
-        <span class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-brain text-amberbrand-500"></i> クラウドAI判別エンジン設定（個人端末保存）
-        </span>
-        <button type="button" onclick="closeAiSettingsModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-sky-950 leading-relaxed">
-          アップロードした<strong>実際の野鳥写真・動画・鳴き声音声</strong>をクラウド上のマルチモーダルAI（Google Gemini）へ送信して種類を判別します。オフライン時の擬似判別は行いません。<br>
-          ※入力したキーは<strong>あなたのブラウザ（localStorage）にのみ保存</strong>され、GitHub上のコードには公開されません。
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block font-bold text-stone-700">接続方式の選択</label>
-          <select id="ai-provider-mode" onchange="toggleAiProviderFields()" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-sand-50 font-bold text-stone-800">
-            <option value="gemini_direct">Google Gemini API（個人APIキーを使用）</option>
-            <option value="custom_proxy">ゼミ・学校用サーバー中継URL（プロキシ経由）</option>
-          </select>
-        </div>
-
-        <div id="gemini-key-field" class="space-y-1.5">
-          <label class="block font-bold text-stone-700">Google Gemini API キー（AIzaSy...）</label>
-          <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-mono">
-          <p class="text-[11px] text-stone-500">Google AI Studio で無料取得できる Gemini API キーを入力してください。</p>
-        </div>
-
-        <div id="proxy-url-field" class="hidden space-y-1.5">
-          <label class="block font-bold text-stone-700">中継サーバー エンドポイントURL（Cloudflare Workers / GAS 等）</label>
-          <input type="url" id="ai-proxy-url-input" placeholder="https://your-worker.workers.dev/analyze-bird" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-white font-mono">
-          <p class="text-[11px] text-stone-500">全ユーザーにAPIキーを入力させずに使わせる場合は、サーバー側のURLを指定します。</p>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block font-bold text-stone-700">使用AIモデル</label>
-          <select id="ai-model-select" class="w-full px-3 py-2 border border-stone-300 rounded-xl bg-sand-50 font-semibold">
-            <option value="gemini-2.5-flash">gemini-2.5-flash（推奨・画像/音声/動画マルチモーダル高速判別）</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・難識別種向け）</option>
-          </select>
-        </div>
-
-        <div class="flex items-center justify-between pt-3 border-t border-sand-200">
-          <button type="button" onclick="clearAiSettings()" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-bold cursor-pointer">
-            設定をクリア
-          </button>
-          <button type="button" onclick="saveAiSettings()" class="px-4 py-2 bg-forest-600 hover:bg-forest-700 text-white rounded-xl font-extrabold shadow-xs cursor-pointer">
-            この端末に保存して接続する
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
   <!-- 個人アイコン変更モーダル（「マイ図鑑」の写真から選択 ＆ 端末画像）    -->
   <!-- ===================================================================== -->
   <div id="logo-picker-modal" class="hidden fixed inset-0 z-[9999] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -216,12 +156,10 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
       <div class="p-5 overflow-y-auto space-y-5">
         <div class="bg-forest-50 border border-forest-200 rounded-xl p-3 text-xs text-forest-900 leading-relaxed">
           ここで変更したアイコンは<strong>あなたの端末（ブラウザ）にのみ保存</strong>され、他のユーザーの画面には影響しません。マイ図鑑に保存したお気に入りの野鳥写真をアイコンに設定できます。
         </div>
-
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold text-stone-800 flex items-center gap-1.5">
@@ -231,7 +169,6 @@
           </div>
           <div id="logo-picker-zukan-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-60 overflow-y-auto p-1"></div>
         </div>
-
         <div class="pt-3 border-t border-sand-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)">
@@ -264,16 +201,12 @@
     </div>
   </div>
 
-  <!-- 記録詳細モーダル -->
+  <!-- 詳細モーダル -->
   <div id="record-detail-modal" class="hidden fixed inset-0 z-[9998] bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-sand-300 flex flex-col max-h-[90vh]">
       <div class="px-5 py-3.5 bg-forest-700 text-white flex items-center justify-between">
-        <span class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-feather-pointed text-amberbrand-500"></i> 野鳥観察レコード詳細
-        </span>
-        <button type="button" onclick="closeDetailModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-feather-pointed text-amberbrand-500"></i> 野鳥観察レコード詳細</span>
+        <button type="button" onclick="closeDetailModal()" class="text-white/80 hover:text-white text-base font-bold cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="detail-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
     </div>
@@ -285,50 +218,31 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col">
 
     <!-- =================================================================== -->
-    <!-- TAB 1: 観察・本物のクラウドAI判別＆登録                              -->
+    <!-- TAB 1: 観察・無料版Gemini AI判別＆登録                              -->
     <!-- =================================================================== -->
     <section id="tab-observe" class="space-y-6">
       <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-sand-300">
         
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-5 border-b border-sand-200 mb-6 gap-4">
+        <div class="pb-5 border-b border-sand-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-bold text-forest-700 flex items-center gap-2">
               <i class="fa-solid fa-wand-magic-sparkles text-amberbrand-600"></i>
-              野鳥の記録・クラウドAI種類判別＆全国マップ共有
+              野鳥の写真・鳴き声アップロード ＆ 無料版Gemini自動判別
             </h2>
-            <p class="text-xs text-stone-500 mt-1">アップロードされた実物の写真・動画・鳴き声音声をクラウドAIへ直接送信して種同定と保護フィードバックを取得します（オフライン疑似判別は行いません）。</p>
+            <p class="text-xs text-stone-500 mt-1">URLやAPIキーの入力は一切不要です。撮影した野鳥の写真・動画や録音した鳴き声を読み込むだけで、無料版Gemini AIが自動的に種名を判別し保護フィードバックを返します。</p>
           </div>
-
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openAiSettingsModal()" class="text-xs bg-forest-700 hover:bg-forest-800 text-white px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-              <i class="fa-solid fa-key text-amberbrand-500"></i> AI接続設定（Gemini API / 中継サーバー）
-            </button>
-          </div>
-        </div>
-
-        <!-- ネットワーク・AI接続案内バナー -->
-        <div id="ai-setup-notice" class="mb-6 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <div class="w-9 h-9 rounded-xl bg-amberbrand-500 text-stone-950 flex items-center justify-center shrink-0 font-extrabold">
-              <i class="fa-solid fa-brain"></i>
-            </div>
-            <div class="text-xs text-amber-950 space-y-0.5">
-              <p class="font-extrabold">クラウドAI判別を有効にしてください</p>
-              <p class="leading-relaxed">本アプリはローカルでの擬似判別を廃止し、実際の写真や鳴き声音声をクラウドAIに解析させてフィードバックを返します。「AI接続設定」からAPIキーまたは中継サーバーURLを設定すると即座にAI判別が稼働します。</p>
-            </div>
-          </div>
-          <button type="button" onclick="openAiSettingsModal()" class="px-4 py-2 bg-amberbrand-500 hover:bg-amberbrand-600 text-stone-950 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
-            今すぐAIを接続する
-          </button>
+          <span class="text-[11px] font-bold bg-forest-50 text-forest-800 border border-forest-200 px-3 py-1.5 rounded-xl shrink-0">
+            <i class="fa-solid fa-bolt text-amberbrand-600 mr-1"></i> 設定ゼロ・即判別対応
+          </span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          <!-- 左カラム: 実データ読込 ＆ クラウドAI判別パネル -->
+          <!-- 左カラム: メディア読込 ＆ Gemini AI自動判別結果 -->
           <div class="lg:col-span-5 space-y-5">
             <div class="space-y-2.5">
               <label class="block text-xs font-bold uppercase tracking-wider text-sage-700">
-                <i class="fa-solid fa-1 mr-1"></i> 撮影した写真・動画・録音した鳴き声を読み込む
+                <i class="fa-solid fa-1 mr-1"></i> 写真・動画・鳴き声音声を読み込む
               </label>
 
               <div id="drop-area" class="border-2 border-dashed border-sage-500/60 hover:border-forest-600 rounded-2xl p-5 bg-gradient-to-br from-forest-50/60 to-sky-50/50 hover:from-forest-50 hover:to-sky-50 transition-all text-center cursor-pointer relative group">
@@ -359,7 +273,7 @@
               </div>
             </div>
 
-            <!-- プレビュー領域 ＋ 手動AI再解析ボタン -->
+            <!-- プレビュー領域 -->
             <div id="preview-container" class="hidden bg-sand-100 rounded-2xl p-4 border border-sand-300 space-y-3">
               <div class="flex justify-between items-center gap-2">
                 <span id="file-name" class="text-xs font-bold text-stone-700 truncate max-w-[210px] flex items-center gap-1.5">
@@ -367,7 +281,7 @@
                   <span id="file-name-text">sample.jpg</span>
                 </span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="runCloudAiRecognition()" class="text-xs bg-forest-600 hover:bg-forest-700 text-white font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer">
+                  <button type="button" onclick="runFreeGeminiRecognition()" class="text-xs bg-forest-600 hover:bg-forest-700 text-white font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer">
                     <i class="fa-solid fa-rotate"></i> AI再判別
                   </button>
                   <button type="button" onclick="clearMedia()" class="text-xs text-rose-600 hover:text-rose-800 font-bold flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-rose-200 cursor-pointer">
@@ -383,50 +297,45 @@
               <div id="video-preview-wrapper" class="hidden relative aspect-video rounded-xl overflow-hidden bg-stone-900 shadow-inner border border-sand-300">
                 <video id="video-preview" controls playsinline muted class="w-full h-full object-cover"></video>
                 <span class="absolute top-2 left-2 bg-sky-600/90 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs pointer-events-none">
-                  🎬 動画フレーム抽出 → クラウドAI送信
+                  🎬 動画フレーム抽出 → Gemini AI送信
                 </span>
               </div>
 
               <div id="audio-preview-wrapper" class="hidden space-y-2 bg-white p-3.5 rounded-xl border border-sand-300">
                 <div class="flex items-center justify-between text-forest-700 text-xs font-bold">
                   <span class="flex items-center gap-1.5"><i class="fa-solid fa-waveform-lines"></i> 録音・読込音声データ</span>
-                  <span class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-full">音声バイナリ直接AI送信</span>
+                  <span class="text-[10px] bg-forest-100 text-forest-700 px-2 py-0.5 rounded-full">音声データ直接AI送信</span>
                 </div>
                 <audio id="audio-preview" controls class="w-full h-10"></audio>
               </div>
             </div>
 
-            <!-- AI解析中スピナーボックス -->
+            <!-- AI解析中表示 -->
             <div id="ai-loading-box" class="hidden bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-center space-y-2.5">
               <div class="w-10 h-10 rounded-full bg-sky-600 text-white flex items-center justify-center mx-auto animate-spin">
                 <i class="fa-solid fa-spinner text-lg"></i>
               </div>
-              <p class="text-sm font-extrabold text-sky-950">クラウドAIが実データを解析しています...</p>
-              <p class="text-xs text-sky-800">羽色・シルエット・嘴の形状・鳴き声パターンをAIモデルで照合中です。</p>
+              <p class="text-sm font-extrabold text-sky-950">無料版 Gemini AI が判別中です...</p>
+              <p class="text-xs text-sky-800">アップロードされた実データ（羽毛・クチバシ・鳴き声波形）をAIが直接解析しています。</p>
             </div>
 
-            <!-- AIエラー／オフライン通知ボックス（オフライン擬似判別は絶対に行わない） -->
-            <div id="ai-error-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-2.5">
+            <!-- 通信・オフラインエラー表示 -->
+            <div id="ai-error-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-2">
               <div class="flex items-center gap-2 text-rose-800 font-extrabold text-xs">
                 <i class="fa-solid fa-triangle-exclamation text-base"></i>
                 <span id="ai-error-title">AI判別を実行できませんでした</span>
               </div>
               <p id="ai-error-message" class="text-xs text-rose-900 leading-relaxed"></p>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="openAiSettingsModal()" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold cursor-pointer">
-                  AI接続設定を開く
-                </button>
-                <button type="button" onclick="runCloudAiRecognition()" class="text-xs bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 px-3 py-1.5 rounded-lg font-bold cursor-pointer">
-                  再試行する
-                </button>
-              </div>
+              <button type="button" onclick="runFreeGeminiRecognition()" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-bold cursor-pointer">
+                再試行する
+              </button>
             </div>
 
-            <!-- 本物のクラウドAI解析結果＆フィードバックボックス -->
+            <!-- Gemini AI 判別結果＆フィードバックボックス -->
             <div id="ai-box" class="hidden bg-sand-50 border-2 border-amberbrand-500/50 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
               <div class="flex items-center justify-between border-b border-sand-300 pb-2">
                 <span class="text-xs font-bold text-amberbrand-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-brain"></i> クラウドAI種類同定・保護フィードバック
+                  <i class="fa-solid fa-sparkles"></i> 無料版 Gemini AI 判別結果
                 </span>
                 <span id="ai-confidence" class="text-xs bg-amber-100 text-amber-900 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-300">確信度: --%</span>
               </div>
@@ -440,19 +349,19 @@
                   </div>
                 </div>
 
-                <div id="ai-photo-rank" class="px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center bg-amber-100 text-amber-900 border-amber-400">
-                  <span class="text-[9px] uppercase tracking-wider block opacity-85">AI観察記録ランク</span>
+                <div class="px-3.5 py-1.5 rounded-xl font-extrabold shadow-sm border text-center bg-amber-100 text-amber-900 border-amber-400">
+                  <span class="text-[9px] uppercase tracking-wider block opacity-85">AI観察ランク</span>
                   <span id="ai-rank-letter" class="text-base leading-tight">S ランク</span>
                 </div>
               </div>
 
-              <!-- AI提示の類似種候補（クリックで種名切替） -->
+              <!-- 類似種候補 -->
               <div id="ai-candidates-bar" class="hidden bg-white p-2.5 rounded-xl border border-sand-300 space-y-1.5">
-                <span class="text-[10px] font-bold text-stone-500 block">AIが挙げた他の可能性（クリックで種名を変更できます）:</span>
+                <span class="text-[10px] font-bold text-stone-500 block">他の候補（クリックで種名を切替できます）:</span>
                 <div id="ai-candidates-list" class="flex flex-wrap gap-1.5"></div>
               </div>
 
-              <!-- AIからの専門的判別根拠 ＆ 保護アドバイス -->
+              <!-- 判別根拠・生態・保護アドバイス -->
               <div class="bg-white p-3.5 rounded-xl border border-sand-300 space-y-2.5">
                 <div id="ai-feature-reason" class="text-[11px] font-semibold text-sage-800 bg-sage-50 px-3 py-2 rounded-lg border border-sage-200 leading-relaxed"></div>
                 <p class="text-xs text-stone-700 leading-relaxed" id="ai-status-desc"></p>
@@ -462,20 +371,20 @@
                 </div>
               </div>
 
-              <!-- AIフィードバック（撮影・録音の改善点と観察のヒント） -->
-              <div id="ai-feedback-box" class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5">
+              <!-- AIフィードバック -->
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5">
                 <span class="text-xs font-extrabold text-sky-900 flex items-center gap-1.5">
-                  <i class="fa-solid fa-comment-dots text-sky-600"></i> AIからの観察・記録フィードバック
+                  <i class="fa-solid fa-comment-dots text-sky-600"></i> AIからの観察・保護フィードバック
                 </span>
                 <p id="ai-feedback-text" class="text-[11px] text-sky-950 leading-relaxed"></p>
               </div>
             </div>
           </div>
 
-          <!-- 右カラム: 観察体験・発見場所入力フォーム -->
+          <!-- 右カラム: 観察情報入力フォーム -->
           <form id="observation-form" onsubmit="saveObservation(event)" class="lg:col-span-7 space-y-4 bg-sand-50 p-5 sm:p-6 rounded-2xl border border-sand-300">
             <h3 class="text-xs font-bold uppercase tracking-wider text-sage-700 border-b border-sand-300 pb-2.5 flex items-center justify-between">
-              <span><i class="fa-solid fa-2 mr-1"></i> 観察体験・発見場所のテキスト入力</span>
+              <span><i class="fa-solid fa-2 mr-1"></i> 観察体験・発見場所の入力</span>
               <span class="text-[10px] font-normal text-stone-500"><span class="text-rose-600 font-bold">*</span> は必須項目</span>
             </h3>
 
@@ -555,7 +464,6 @@
                 </div>
               </div>
 
-              <!-- フォーム内リアルタイム位置確認・微調整ミニマップ -->
               <div class="space-y-1.5 pt-1">
                 <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
                   <span class="font-bold text-forest-700 flex items-center gap-1">
@@ -665,7 +573,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: マイ図鑑（端末コレクション ＆ 個人アイコン選択連携）          -->
+    <!-- TAB 3: マイ図鑑                                                     -->
     <!-- =================================================================== -->
     <section id="tab-collection" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-sand-300 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -761,104 +669,21 @@
 
   <footer class="bg-forest-800 text-forest-100 text-xs py-4 px-6 mt-auto border-t border-forest-700">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="font-bold">ことりもり 〜マルチモーダルAIとみんなでつくる、やさしい野鳥観察・保護マップ〜</div>
+      <div class="font-bold">ことりもり 〜無料版Geminiとみんなでつくる、やさしい野鳥観察・保護マップ〜</div>
       <div class="text-[11px] text-forest-200">繁殖期の営巣地は詳細な住所公開を控え、野鳥にストレスを与えない距離から見守りましょう。</div>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- JavaScript ロジック（本物のクラウドAI実データ解析 ＋ 個人設定管理）   -->
+  <!-- JavaScript ロジック（ゼロ設定・無料版Gemini API連携）                 -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 0. クラウドAI接続設定管理（ローカル擬似判別を廃止し、実データをAIへ送信）
+    // 1. 個人ロゴ画像管理（初期ツバメSVG ＆ マイ図鑑からの選択 ＆ 端末フォルダ選択）
     // =========================================================================
-    const AI_CONFIG_STORAGE_KEY = 'kotorimori_ai_config_v4';
-    let aiConfig = {
-      mode: 'gemini_direct',
-      apiKey: '',
-      proxyUrl: '',
-      model: 'gemini-2.5-flash'
-    };
+    const CUSTOM_LOGO_STORAGE_KEY = 'kotorimori_custom_logo_v4';
 
-    function loadAiConfig() {
-      try {
-        const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
-        if (raw) aiConfig = { ...aiConfig, ...JSON.parse(raw) };
-      } catch (e) {}
-      updateAiConnectionBadge();
-    }
-
-    function isAiConfigured() {
-      if (aiConfig.mode === 'gemini_direct') return Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 10);
-      if (aiConfig.mode === 'custom_proxy') return Boolean(aiConfig.proxyUrl && aiConfig.proxyUrl.trim().startsWith('http'));
-      return false;
-    }
-
-    function updateAiConnectionBadge() {
-      const pill = document.getElementById('ai-connection-pill');
-      const notice = document.getElementById('ai-setup-notice');
-      if (isAiConfigured()) {
-        pill.className = 'text-[10px] font-extrabold bg-emerald-500 hover:bg-emerald-600 text-stone-950 px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer';
-        pill.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>AI接続済 (${aiConfig.model})</span>`;
-        if (notice) notice.classList.add('hidden');
-      } else {
-        pill.className = 'text-[10px] font-extrabold bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-0.5 rounded-full shadow-2xs flex items-center gap-1 transition cursor-pointer';
-        pill.innerHTML = '<i class="fa-solid fa-plug-circle-exclamation"></i> <span>AIエンジン未接続（クリックで設定）</span>';
-        if (notice) notice.classList.remove('hidden');
-      }
-    }
-
-    function openAiSettingsModal() {
-      document.getElementById('ai-provider-mode').value = aiConfig.mode;
-      document.getElementById('gemini-api-key-input').value = aiConfig.apiKey || '';
-      document.getElementById('ai-proxy-url-input').value = aiConfig.proxyUrl || '';
-      document.getElementById('ai-model-select').value = aiConfig.model || 'gemini-2.5-flash';
-      toggleAiProviderFields();
-      document.getElementById('ai-settings-modal').classList.remove('hidden');
-    }
-
-    function closeAiSettingsModal() {
-      document.getElementById('ai-settings-modal').classList.add('hidden');
-    }
-
-    function toggleAiProviderFields() {
-      const mode = document.getElementById('ai-provider-mode').value;
-      document.getElementById('gemini-key-field').classList.toggle('hidden', mode !== 'gemini_direct');
-      document.getElementById('proxy-url-field').classList.toggle('hidden', mode !== 'custom_proxy');
-    }
-
-    function saveAiSettings() {
-      aiConfig.mode = document.getElementById('ai-provider-mode').value;
-      aiConfig.apiKey = document.getElementById('gemini-api-key-input').value.trim();
-      aiConfig.proxyUrl = document.getElementById('ai-proxy-url-input').value.trim();
-      aiConfig.model = document.getElementById('ai-model-select').value;
-      localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(aiConfig));
-      updateAiConnectionBadge();
-      closeAiSettingsModal();
-      showToast('クラウドAI接続設定をあなたの端末に保存しました！', 'success');
-      if (currentPayloadBase64 && currentPayloadMimeType) {
-        runCloudAiRecognition();
-      }
-    }
-
-    function clearAiSettings() {
-      localStorage.removeItem(AI_CONFIG_STORAGE_KEY);
-      aiConfig = { mode: 'gemini_direct', apiKey: '', proxyUrl: '', model: 'gemini-2.5-flash' };
-      document.getElementById('gemini-api-key-input').value = '';
-      document.getElementById('ai-proxy-url-input').value = '';
-      updateAiConnectionBadge();
-      showToast('AI接続設定をクリアしました。', 'info');
-    }
-
-    // =========================================================================
-    // 1. 個人ロゴ画像管理（マイ図鑑からの選択 ＆ 端末フォルダ選択 ＆ 初期ロゴ）
-    // =========================================================================
-    const CUSTOM_LOGO_STORAGE_KEY = 'kotorimori_custom_logo_v3';
-    const LOGO_CANDIDATES = ['ことりもり ロゴ_3.jpg', 'ことりもり ロゴ_2.jpg', 'ことりもり ロゴ.jpg', 'logo.jpg', 'logo.png'];
-    let logoCandidateIdx = 0;
-
-    const FALLBACK_SWALLOW_SVG_DATA_URL = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+    const DEFAULT_SWALLOW_SVG_DATA_URL = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
         <rect x="4" y="4" width="192" height="192" rx="44" fill="#dff0f7"/>
         <path d="M52 54 A66 66 0 1 1 44 134" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="18 10 4 10"/>
@@ -876,38 +701,15 @@
       const imgEl = document.getElementById('app-logo-img');
       const favEl = document.getElementById('app-favicon');
       const savedCustom = localStorage.getItem(CUSTOM_LOGO_STORAGE_KEY);
-      if (savedCustom) {
-        imgEl.onerror = null;
-        imgEl.src = savedCustom;
-        if (favEl) favEl.href = savedCustom;
-      } else {
-        logoCandidateIdx = 0;
-        imgEl.onerror = function() { handleLogoLoadError(this); };
-        imgEl.src = LOGO_CANDIDATES[0];
-        if (favEl) favEl.href = LOGO_CANDIDATES[0];
-      }
-    }
-
-    function handleLogoLoadError(imgEl) {
-      const favEl = document.getElementById('app-favicon');
-      logoCandidateIdx++;
-      if (logoCandidateIdx < LOGO_CANDIDATES.length) {
-        imgEl.src = LOGO_CANDIDATES[logoCandidateIdx];
-        if (favEl) favEl.href = LOGO_CANDIDATES[logoCandidateIdx];
-      } else {
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_SWALLOW_SVG_DATA_URL;
-        if (favEl) favEl.href = FALLBACK_SWALLOW_SVG_DATA_URL;
-      }
+      const targetSrc = savedCustom || DEFAULT_SWALLOW_SVG_DATA_URL;
+      imgEl.src = targetSrc;
+      if (favEl) favEl.href = targetSrc;
     }
 
     function applyPersonalLogoDataUrl(dataUrl, labelName = 'マイ図鑑の野鳥写真') {
-      try {
-        localStorage.setItem(CUSTOM_LOGO_STORAGE_KEY, dataUrl);
-      } catch (err) {}
+      try { localStorage.setItem(CUSTOM_LOGO_STORAGE_KEY, dataUrl); } catch (err) {}
       const imgEl = document.getElementById('app-logo-img');
       const favEl = document.getElementById('app-favicon');
-      imgEl.onerror = null;
       imgEl.src = dataUrl;
       if (favEl) favEl.href = dataUrl;
       renderMyCollection();
@@ -984,7 +786,7 @@
     }
 
     // =========================================================================
-    // 2. 本物のマルチモーダルAI判別実行（画像・動画フレーム・録音音声データ送信）
+    // 2. ゼロ設定・無料版 Gemini AI 判別エンジン（実データ送信・自動リトライ付）
     // =========================================================================
     let currentMediaType = 'none';
     let currentPayloadBase64 = '';
@@ -1026,7 +828,6 @@
 
         const img = document.getElementById('image-preview');
         img.onload = () => {
-          // AI送信用の高精細画像(最大1024px)とマイ図鑑用サムネイルを生成
           const sendCanvas = document.createElement('canvas');
           const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
           sendCanvas.width = Math.round(img.naturalWidth * scale);
@@ -1041,7 +842,7 @@
           thumbCanvas.getContext('2d').drawImage(img, 0, 0, 320, 240);
           currentThumbDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.8);
 
-          runCloudAiRecognition();
+          runFreeGeminiRecognition();
         };
         img.src = objectUrl;
 
@@ -1054,9 +855,7 @@
 
         const vid = document.getElementById('video-preview');
         vid.src = objectUrl;
-        vid.onloadeddata = () => {
-          vid.currentTime = Math.min(0.5, (vid.duration || 1) * 0.3);
-        };
+        vid.onloadeddata = () => { vid.currentTime = Math.min(0.5, (vid.duration || 1) * 0.3); };
         vid.onseeked = () => {
           const cvs = document.createElement('canvas');
           cvs.width = 800; cvs.height = 450;
@@ -1066,7 +865,7 @@
           currentPayloadMimeType = 'image/jpeg';
           currentThumbDataUrl = frameDataUrl;
           vid.onseeked = null;
-          runCloudAiRecognition();
+          runFreeGeminiRecognition();
         };
 
       } else if (file.type.startsWith('audio/')) {
@@ -1082,10 +881,9 @@
 
         const reader = new FileReader();
         reader.onload = (e) => {
-          const dataUrl = e.target.result;
-          currentPayloadBase64 = dataUrl.split(',')[1];
+          currentPayloadBase64 = e.target.result.split(',')[1];
           currentPayloadMimeType = file.type || 'audio/wav';
-          runCloudAiRecognition();
+          runFreeGeminiRecognition();
         };
         reader.readAsDataURL(file);
       }
@@ -1135,7 +933,7 @@
           reader.onload = (ev) => {
             currentPayloadBase64 = ev.target.result.split(',')[1];
             currentPayloadMimeType = mimeType;
-            runCloudAiRecognition();
+            runFreeGeminiRecognition();
           };
           reader.readAsDataURL(blob);
           micStream.getTracks().forEach(t => t.stop());
@@ -1144,15 +942,29 @@
         btn.className = 'text-xs bg-stone-800 hover:bg-stone-900 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer';
         label.textContent = '録音停止・AIへ送信';
         meterWrap.classList.remove('hidden');
-        micMeterInterval = setInterval(() => {
-          meterBar.style.width = `${20 + Math.floor(Math.random() * 75)}%`;
-        }, 120);
+        micMeterInterval = setInterval(() => { meterBar.style.width = `${20 + Math.floor(Math.random() * 75)}%`; }, 120);
       } catch (e) {
         showToast('マイクへのアクセスが許可されませんでした。', 'error');
       }
     }
 
-    async function runCloudAiRecognition() {
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok || (res.status !== 429 && res.status < 500)) {
+            return res;
+          }
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function runFreeGeminiRecognition() {
       const loadingBox = document.getElementById('ai-loading-box');
       const errorBox = document.getElementById('ai-error-box');
       const resultBox = document.getElementById('ai-box');
@@ -1165,119 +977,117 @@
         return;
       }
 
-      // 1. オフラインチェック（オフラインでの擬似判別は行わない）
       if (!navigator.onLine) {
-        loadingBox.classList.add('hidden');
         errorBox.classList.remove('hidden');
         document.getElementById('ai-error-title').textContent = 'オフライン状態のためAI判別を実行できません';
-        document.getElementById('ai-error-message').textContent = 'インターネットに接続した状態で「再試行する」を押してください。ネットワーク接続後にクラウドAIへデータを送信して判別します。';
-        return;
-      }
-
-      // 2. AIエンジン未設定チェック
-      if (!isAiConfigured()) {
-        loadingBox.classList.add('hidden');
-        errorBox.classList.remove('hidden');
-        document.getElementById('ai-error-title').textContent = 'クラウドAIエンジンが未接続です';
-        document.getElementById('ai-error-message').textContent = '実データをAIで判別するため、「AI接続設定を開く」から Google Gemini API キー（またはゼミ用中継サーバーURL）を設定してください。';
+        document.getElementById('ai-error-message').textContent = 'インターネットに接続してから「再試行する」を押してください。無料版Geminiへ実データを送信して判別します。';
         return;
       }
 
       loadingBox.classList.remove('hidden');
 
-      const systemPrompt = `あなたは日本の野鳥学・鳥類保護の専門家AIです。
-提供された写真・動画フレーム・または鳴き声音声データを注意深く観察・聴取し、日本に生息する野鳥（スズメ、ハシブトガラス、ハシボソガラス、ドバト、キジバト、ムクドリ、ヒヨドリ、ハクセキレイ、シジュウカラ、メジロ、ツバメ、カワセミ、カルガモ、アオサギ、ウグイス、シマエナガ、オオルリ、ジョウビタキ等の市街地・里山・水辺の鳥）を正確に同定してください。
-鳥以外のものが写っている場合や判別困難な場合も誠実に回答してください。
+      const prompt = `あなたは日本の野鳥学・鳥類保護の専門家AIです。
+アップロードされた実物の野鳥写真・動画フレーム・または鳴き声音声データを注意深く観察・聴取し、日本に生息する野鳥（スズメ、ハシブトガラス、ハシボソガラス、ドバト、キジバト、ムクドリ、ヒヨドリ、ハクセキレイ、シジュウカラ、メジロ、ツバメ、カワセミ、カルガモ、アオサギ、ウグイス、シマエナガ、オオルリ、ジョウビタキ等の市街地・里山・水辺の鳥）を正確に同定してください。
 
-必ず以下のJSONスキーマのみを純粋なJSON文字列で出力してください（Markdownのコードブロック記号は不要）:
+必ず以下の純粋なJSON形式のみで返答してください:
 {
-  "birdName": "最も可能性が高い日本の鳥の標準和名（例: スズメ、ハシブトガラス）",
-  "confidence": 0から100の整数,
+  "birdName": "最も可能性が高い日本の鳥の標準和名",
+  "confidence": 88,
   "habitat": "主な生息環境（例: 市街地・住宅街、都市公園、河川・水辺）",
   "candidates": [
     {"name": "第1候補の和名", "confidence": 88},
     {"name": "第2候補の和名", "confidence": 9},
     {"name": "第3候補の和名", "confidence": 3}
   ],
-  "identificationReason": "羽色・くちばしの太さや形・頬や翼の模様・鳴き声のリズムなど、この種と判別した具体的根拠（日本語2文程度）",
+  "identificationReason": "羽色・くちばしの形・頬や翼の模様・鳴き声のリズムなど、この種と判別した具体的根拠（日本語2文程度）",
   "ecologyDescription": "この鳥の生態や見分け方の解説（日本語2文程度）",
   "protectionAdvice": "この鳥を観察・保護する際の注意点や生息環境保全のアドバイス（日本語1〜2文）",
-  "recordRank": "SS, S, A, B, C のいずれか（被写体の鮮明さ・特徴の捉えやすさ・記録価値から判定）",
+  "recordRank": "S",
   "feedbackMessage": "投稿者への温かいフィードバックと、次回さらに鮮明に記録・観察するための具体的アドバイス（日本語2〜3文）"
 }`;
 
       try {
-        let parsedResult = null;
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-        if (aiConfig.mode === 'gemini_direct') {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiConfig.model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: systemPrompt },
-                  {
-                    inline_data: {
-                      mime_type: currentPayloadMimeType,
-                      data: currentPayloadBase64
+        const payload = {
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: currentPayloadMimeType,
+                  data: currentPayloadBase64
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                birdName: { type: "STRING" },
+                confidence: { type: "INTEGER" },
+                habitat: { type: "STRING" },
+                candidates: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      confidence: { type: "INTEGER" }
                     }
                   }
-                ]
-              }],
-              generationConfig: {
-                temperature: 0.2,
-                responseMimeType: 'application/json'
-              }
-            })
-          });
-
-          if (!response.ok) {
-            const errBody = await response.text();
-            throw new Error(`Gemini API エラー (${response.status}): ${errBody.slice(0, 140)}`);
+                },
+                identificationReason: { type: "STRING" },
+                ecologyDescription: { type: "STRING" },
+                protectionAdvice: { type: "STRING" },
+                recordRank: { type: "STRING" },
+                feedbackMessage: { type: "STRING" }
+              },
+              required: ["birdName", "confidence", "habitat", "identificationReason", "ecologyDescription", "protectionAdvice", "recordRank", "feedbackMessage"]
+            }
           }
+        };
 
-          const json = await response.json();
-          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-          parsedResult = JSON.parse(cleaned);
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
 
-        } else {
-          // ゼミ・学校用中継サーバー経由
-          const response = await fetch(aiConfig.proxyUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: aiConfig.model,
-              mimeType: currentPayloadMimeType,
-              base64Data: currentPayloadBase64,
-              prompt: systemPrompt
-            })
-          });
-          if (!response.ok) throw new Error(`中継サーバーエラー (${response.status})`);
-          parsedResult = await response.json();
+        if (!response || !response.ok) {
+          throw new Error(`AIサービス応答エラー (${response ? response.status : 'ネットワーク未応答'})`);
         }
 
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('AIからの判別結果テキストが空でした。');
+        }
+
+        const parsedResult = JSON.parse(rawText);
         loadingBox.classList.add('hidden');
         displayCloudAiResult(parsedResult);
-        showToast(`クラウドAIが「${parsedResult.birdName}」と判別しました！`, 'success');
+        showToast(`無料版 Gemini AI が「${parsedResult.birdName}」と判別しました！`, 'success');
 
       } catch (err) {
         loadingBox.classList.add('hidden');
         errorBox.classList.remove('hidden');
-        document.getElementById('ai-error-title').textContent = 'AI解析通信エラーが発生しました';
-        document.getElementById('ai-error-message').textContent = `クラウドAIとの通信中にエラーが発生しました（${err.message}）。APIキーや通信環境を確認して再試行してください。`;
+        document.getElementById('ai-error-title').textContent = '無料版 Gemini AI との通信中にエラーが発生しました';
+        document.getElementById('ai-error-message').textContent = `解析リクエストを完了できませんでした（${err.message}）。通信環境をご確認のうえ「再試行する」を押してください。`;
       }
     }
 
     function displayCloudAiResult(res) {
       lastAiResponseData = res;
-      const box = document.getElementById('ai-box');
-      box.classList.remove('hidden');
+      document.getElementById('ai-box').classList.remove('hidden');
 
       const birdName = res.birdName || '判別不能';
-      const conf = typeof res.confidence === 'number' ? res.confidence : 80;
+      const conf = typeof res.confidence === 'number' ? res.confidence : 85;
       const rank = ['SS', 'S', 'A', 'B', 'C'].includes(res.recordRank) ? res.recordRank : 'A';
       currentAiRank = rank;
 
@@ -1313,18 +1123,18 @@
     }
 
     // =========================================================================
-    // 3. 47都道府県 ＆ 市区町村データ ＋ 4段階ハイブリッドジオコーディング
+    // 3. 47都道府県 ＆ 市区町村 ＋ ミニマップ位置特定
     // =========================================================================
     const PREFECTURE_DATA = {
-      '北海道': { lat: 43.0642, lng: 141.3469, bbox: [41.3, 139.3, 45.6, 145.9], cities: ['札幌市中央区', '札幌市北区', '札幌市南区', '函館市', '小樽市', '旭川市', '釧路市', '帯広市', '苫小牧市', '斜里郡斜里町'] },
+      '北海道': { lat: 43.0642, lng: 141.3469, bbox: [41.3, 139.3, 45.6, 145.9], cities: ['札幌市中央区', '札幌市北区', '函館市', '旭川市', '釧路市', '帯広市', '斜里郡斜里町'] },
       '青森県': { lat: 40.8244, lng: 140.7400, bbox: [40.2, 139.4, 41.6, 141.7], cities: ['青森市', '弘前市', '八戸市', '十和田市', 'むつ市'] },
       '岩手県': { lat: 39.7036, lng: 141.1527, bbox: [38.7, 140.6, 40.5, 142.1], cities: ['盛岡市', '宮古市', '花巻市', '北上市', '一関市'] },
-      '宮城県': { lat: 38.2688, lng: 140.8721, bbox: [37.7, 140.2, 39.0, 141.7], cities: ['仙台市青葉区', '仙台市宮城野区', '石巻市', '気仙沼市', '大崎市'] },
+      '宮城県': { lat: 38.2688, lng: 140.8721, bbox: [37.7, 140.2, 39.0, 141.7], cities: ['仙台市青葉区', '石巻市', '気仙沼市', '大崎市'] },
       '秋田県': { lat: 39.7186, lng: 140.1024, bbox: [38.8, 139.6, 40.5, 141.0], cities: ['秋田市', '能代市', '横手市', '大館市', '男鹿市'] },
-      '山形県': { lat: 38.2404, lng: 140.3633, bbox: [37.7, 139.5, 39.2, 140.6], cities: ['山形市', '米沢市', '鶴岡市', '酒田市', '天童市'] },
-      '福島県': { lat: 37.7503, lng: 140.4676, bbox: [36.7, 139.1, 38.0, 141.1], cities: ['福島市', '会津若松市', '郡山市', 'いわき市', '南相馬市'] },
+      '山形県': { lat: 38.2404, lng: 140.3633, bbox: [37.7, 139.5, 39.2, 140.6], cities: ['山形市', '米沢市', '鶴岡市', '酒田市'] },
+      '福島県': { lat: 37.7503, lng: 140.4676, bbox: [36.7, 139.1, 38.0, 141.1], cities: ['福島市', '会津若松市', '郡山市', 'いわき市'] },
       '茨城県': { lat: 36.3418, lng: 140.4468, bbox: [35.7, 139.6, 36.9, 140.9], cities: ['水戸市', 'つくば市', '日立市', '土浦市', '鹿嶋市'] },
-      '栃木県': { lat: 36.5657, lng: 139.8836, bbox: [36.1, 139.3, 37.2, 140.3], cities: ['宇都宮市', '足利市', '栃木市', '日光市', '那須塩原市'] },
+      '栃木県': { lat: 36.5657, lng: 139.8836, bbox: [36.1, 139.3, 37.2, 140.3], cities: ['宇都宮市', '足利市', '栃木市', '日光市'] },
       '群馬県': { lat: 36.3912, lng: 139.0609, bbox: [36.0, 138.3, 37.1, 139.7], cities: ['前橋市', '高崎市', '桐生市', '伊勢崎市', '太田市'] },
       '埼玉県': { lat: 35.8574, lng: 139.6489, bbox: [35.7, 138.7, 36.3, 139.9], cities: ['さいたま市大宮区', '川越市', '熊谷市', '川口市', '所沢市', '秩父市'] },
       '千葉県': { lat: 35.6050, lng: 140.1233, bbox: [34.8, 139.7, 36.1, 140.9], cities: ['千葉市美浜区', '船橋市', '松戸市', '市川市', '柏市', '木更津市', '我孫子市'] },
@@ -1382,28 +1192,17 @@
       { id: 'shared-105', isMine: false, observer: 'やんばる野生生物保護チーム', birdName: 'メジロ', count: 3, health: '怪我・衰弱（要保護）', prefecture: '沖縄県', municipality: '国頭村', locationDetail: 'やんばる森のビジターセンター付近', lat: 26.7452, lng: 128.2584, time: '2026-12-11 10:10', memo: '1羽がガラス窓衝突後で一時的にうずくまっていたため保護窓口へ連絡済み。', rank: 'B', mediaType: 'image', thumbUrl: '' }
     ];
 
-    const MY_STORAGE_KEY = 'kotorimori_my_records_v3';
+    const MY_STORAGE_KEY = 'kotorimori_my_records_v4';
     let myRecords = [];
     let sharedReports = [...INITIAL_SHARED_REPORTS];
 
-    let mainMap = null;
-    let mainMarkersLayer = null;
-    let miniMap = null;
-    let miniMarker = null;
-    let isFallbackMapMode = false;
-    let mapOwnerFilter = 'all';
-
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let micStream = null;
-    let micMeterInterval = null;
-
-    let speciesChartInstance = null;
-    let healthChartInstance = null;
+    let mainMap = null, mainMarkersLayer = null, miniMap = null, miniMarker = null;
+    let isFallbackMapMode = false, mapOwnerFilter = 'all';
+    let mediaRecorder = null, recordedChunks = [], micStream = null, micMeterInterval = null;
+    let speciesChartInstance = null, healthChartInstance = null;
 
     window.addEventListener('DOMContentLoaded', () => {
       initAppLogo();
-      loadAiConfig();
       loadMyRecordsFromStorage();
       populatePrefectureSelect();
       setDefaultDateTime();
@@ -1412,8 +1211,8 @@
       renderProtectionTips('all');
       renderAllViews();
 
-      window.addEventListener('online', () => showToast('オンラインに復帰しました。クラウドAI判別が利用可能です。', 'success'));
-      window.addEventListener('offline', () => showToast('オフラインになりました。AI種類判別にはインターネット接続が必要です。', 'warning'));
+      window.addEventListener('online', () => showToast('オンラインに復帰しました。無料版Gemini AI判別が利用可能です。', 'success'));
+      window.addEventListener('offline', () => showToast('オフラインになりました。AI判別にはインターネット接続が必要です。', 'warning'));
     });
 
     function setDefaultDateTime() {
@@ -1423,20 +1222,11 @@
     }
 
     function loadMyRecordsFromStorage() {
-      try {
-        const raw = localStorage.getItem(MY_STORAGE_KEY);
-        myRecords = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        myRecords = [];
-      }
+      try { myRecords = JSON.parse(localStorage.getItem(MY_STORAGE_KEY) || '[]'); } catch (e) { myRecords = []; }
     }
 
     function saveMyRecordsToStorage() {
-      try {
-        localStorage.setItem(MY_STORAGE_KEY, JSON.stringify(myRecords));
-      } catch (e) {
-        showToast('端末容量の上限に近づいています。不要な記録を整理してください。', 'warning');
-      }
+      try { localStorage.setItem(MY_STORAGE_KEY, JSON.stringify(myRecords)); } catch (e) { showToast('端末容量の上限に近づいています。', 'warning'); }
     }
 
     function getAllCombinedRecords() {
@@ -1444,8 +1234,7 @@
     }
 
     function switchTab(tabName) {
-      const tabs = ['observe', 'map-view', 'collection', 'analysis'];
-      tabs.forEach(t => {
+      ['observe', 'map-view', 'collection', 'analysis'].forEach(t => {
         const sec = document.getElementById('tab-' + t);
         const btn = document.getElementById('nav-' + t);
         if (t === tabName) {
@@ -1458,23 +1247,16 @@
       });
 
       if (tabName === 'observe' && miniMap) setTimeout(() => miniMap.invalidateSize(), 150);
-      if (tabName === 'map-view') {
-        if (mainMap) setTimeout(() => mainMap.invalidateSize(), 150);
-        renderMapAndSidebar();
-      }
+      if (tabName === 'map-view') { if (mainMap) setTimeout(() => mainMap.invalidateSize(), 150); renderMapAndSidebar(); }
       if (tabName === 'collection') renderMyCollection();
       if (tabName === 'analysis') renderAnalysisCharts();
     }
 
-    // =========================================================================
-    // 4. 都道府県・市区町村プルダウン ＆ 4段階ハイブリッドジオコーディング
-    // =========================================================================
     function populatePrefectureSelect() {
       const prefSel = document.getElementById('prefecture');
       Object.keys(PREFECTURE_DATA).forEach(pref => {
         const opt = document.createElement('option');
-        opt.value = pref;
-        opt.textContent = pref;
+        opt.value = pref; opt.textContent = pref;
         prefSel.appendChild(opt);
       });
     }
@@ -1489,13 +1271,11 @@
 
       PREFECTURE_DATA[pref].cities.forEach(city => {
         const opt = document.createElement('option');
-        opt.value = city;
-        opt.textContent = city;
+        opt.value = city; opt.textContent = city;
         muniSel.appendChild(opt);
       });
       const otherOpt = document.createElement('option');
-      otherOpt.value = '__MANUAL__';
-      otherOpt.textContent = '✏️ その他の市区町村を手入力する...';
+      otherOpt.value = '__MANUAL__'; otherOpt.textContent = '✏️ その他の市区町村を手入力する...';
       muniSel.appendChild(otherOpt);
       triggerMiniMapGeocode(false);
     }
@@ -1503,13 +1283,8 @@
     function onMunicipalityChange() {
       const val = document.getElementById('municipality').value;
       const manualWrap = document.getElementById('manual-city-wrapper');
-      if (val === '__MANUAL__') {
-        manualWrap.classList.remove('hidden');
-        document.getElementById('manual-city').focus();
-      } else {
-        manualWrap.classList.add('hidden');
-        triggerMiniMapGeocode(true);
-      }
+      if (val === '__MANUAL__') { manualWrap.classList.remove('hidden'); document.getElementById('manual-city').focus(); }
+      else { manualWrap.classList.add('hidden'); triggerMiniMapGeocode(true); }
     }
 
     function initMiniMap() {
@@ -1585,30 +1360,19 @@
       if (detail) {
         const q1 = `${pref} ${city} ${detail}`.trim();
         const hit1 = (await queryNominatim(q1, pref)) || (await queryGSI(q1, pref));
-        if (hit1) {
-          setMiniMapPin(hit1.lat, hit1.lng, 15, `${detail} 付近に特定`);
-          if (notifyUser) showToast(`「${detail}」の位置をミニマップに反映しました。`, 'success');
-          return;
-        }
+        if (hit1) { setMiniMapPin(hit1.lat, hit1.lng, 15, `${detail} 付近に特定`); if (notifyUser) showToast(`「${detail}」の位置をミニマップに反映しました。`, 'success'); return; }
       }
       if (city) {
         const q2 = `${pref}${city}`;
         const hit2 = (await queryGSI(q2, pref)) || (await queryNominatim(`${pref} ${city}`, pref));
-        if (hit2) {
-          setMiniMapPin(hit2.lat, hit2.lng, 13, `${city} 周辺に特定`);
-          if (notifyUser) showToast(`「${city}」のエリアをミニマップに反映しました。`, 'info');
-          return;
-        }
+        if (hit2) { setMiniMapPin(hit2.lat, hit2.lng, 13, `${city} 周辺に特定`); if (notifyUser) showToast(`「${city}」のエリアをミニマップに反映しました。`, 'info'); return; }
       }
       const fallback = PREFECTURE_DATA[pref];
       setMiniMapPin(fallback.lat, fallback.lng, 10, `${pref} エリア（ピンを動かして微調整可）`);
     }
 
     function getCurrentLocation() {
-      if (!navigator.geolocation) {
-        showToast('お使いのブラウザはGPS位置情報に対応していません。', 'error');
-        return;
-      }
+      if (!navigator.geolocation) { showToast('お使いのブラウザはGPS位置情報に対応していません。', 'error'); return; }
       const btn = document.getElementById('gps-btn');
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 取得中...';
       navigator.geolocation.getCurrentPosition(
@@ -1633,19 +1397,11 @@
       );
     }
 
-    // =========================================================================
-    // 5. 観察データの保存（マイ図鑑 ＆ 共有マップ同時反映）
-    // =========================================================================
     async function saveObservation(event) {
       event.preventDefault();
       const pref = document.getElementById('prefecture').value;
-      if (!pref) {
-        showToast('都道府県を選択してください。', 'error');
-        return;
-      }
-      if (!document.getElementById('lat').value || !document.getElementById('lng').value) {
-        await triggerMiniMapGeocode(false);
-      }
+      if (!pref) { showToast('都道府県を選択してください。', 'error'); return; }
+      if (!document.getElementById('lat').value || !document.getElementById('lng').value) await triggerMiniMapGeocode(false);
 
       const muniSel = document.getElementById('municipality').value;
       const municipality = muniSel === '__MANUAL__' ? document.getElementById('manual-city').value.trim() : muniSel;
@@ -1680,15 +1436,8 @@
       focusMapOnRecord(record);
     }
 
-    // =========================================================================
-    // 6. 共有マップ・マイ図鑑・分析チャート描画
-    // =========================================================================
     function initMainMap() {
-      if (typeof L === 'undefined') {
-        isFallbackMapMode = true;
-        document.getElementById('fallback-japan-map').classList.remove('hidden');
-        return;
-      }
+      if (typeof L === 'undefined') { isFallbackMapMode = true; document.getElementById('fallback-japan-map').classList.remove('hidden'); return; }
       mainMap = L.map('map').setView([36.5, 137.8], 5);
       const tile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(mainMap);
       let errorCount = 0;
@@ -1708,15 +1457,8 @@
       isFallbackMapMode = !isFallbackMapMode;
       const fb = document.getElementById('fallback-japan-map');
       const label = document.getElementById('map-mode-label');
-      if (isFallbackMapMode) {
-        fb.classList.remove('hidden');
-        label.textContent = '精密地図へ戻す';
-        renderFallbackSvgPins();
-      } else {
-        fb.classList.add('hidden');
-        label.textContent = '日本イラストマップ切替';
-        if (mainMap) setTimeout(() => mainMap.invalidateSize(), 100);
-      }
+      if (isFallbackMapMode) { fb.classList.remove('hidden'); label.textContent = '精密地図へ戻す'; renderFallbackSvgPins(); }
+      else { fb.classList.add('hidden'); label.textContent = '日本イラストマップ切替'; if (mainMap) setTimeout(() => mainMap.invalidateSize(), 100); }
     }
 
     function setMapOwnerFilter(filter) {
@@ -1788,8 +1530,7 @@
           const icon = L.divIcon({
             className: 'custom-bird-pin',
             html: `<div style="width:30px;height:30px;border-radius:50%;background:${color};border:${border};box-shadow:0 4px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;"><i class="fa-solid fa-dove"></i></div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
+            iconSize: [30, 30], iconAnchor: [15, 15]
           });
           const place = [r.prefecture, r.municipality, r.locationDetail].filter(Boolean).join(' ・ ');
           const popupHtml = `
@@ -1944,9 +1685,7 @@
       document.getElementById('record-detail-modal').classList.remove('hidden');
     }
 
-    function closeDetailModal() {
-      document.getElementById('record-detail-modal').classList.add('hidden');
-    }
+    function closeDetailModal() { document.getElementById('record-detail-modal').classList.add('hidden'); }
 
     function deleteMyRecord(id) {
       myRecords = myRecords.filter(r => r.id !== id);
@@ -1956,10 +1695,7 @@
     }
 
     function confirmClearMyCollection() {
-      if (myRecords.length === 0) {
-        showToast('削除するマイ図鑑データがありません。', 'info');
-        return;
-      }
+      if (myRecords.length === 0) { showToast('削除するマイ図鑑データがありません。', 'info'); return; }
       document.getElementById('confirm-modal-title').textContent = 'マイ図鑑のリセット確認';
       document.getElementById('confirm-modal-message').textContent = '端末に保存されているあなたの観察記録をすべて削除しますか？';
       document.getElementById('confirm-modal-ok').onclick = () => {
@@ -1972,9 +1708,7 @@
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
 
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-    }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
 
     function exportCollectionCSV() {
       if (myRecords.length === 0) { showToast('書き出すデータがありません。', 'warning'); return; }
